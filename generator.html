@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cosmic Pass | Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>🎟️ Generar Ticket</h2>
+
+  <input id="name" placeholder="Nombre del comprador" />
+  <input id="event" placeholder="Evento" />
+
+  <select id="type">
+    <option value="General">General</option>
+    <option value="Cortesía">Cortesía</option>
+    <option value="VIP">VIP</option>
+  </select>
+
+  <button id="generateBtn">Generar QR</button>
+  <button onclick="printTicket()">Descargar PDF</button>
+
+  <!-- 🎟️ TICKET REAL -->
+  <div id="ticketCard" class="ticket hidden">
+
+    <div class="ticket-header">
+      <h2 id="eventName"></h2>
+    </div>
+
+    <div class="ticket-body">
+
+      <div class="ticket-left">
+        <p class="label">Cliente</p>
+        <p class="value" id="ticketName"></p>
+
+        <p class="label">Fecha</p>
+        <p class="value" id="ticketDate"></p>
+
+        <p class="label">Tipo</p>
+        <p class="value" id="ticketType"></p>
+
+        <p class="ticket-id" id="ticketIdText"></p>
+      </div>
+
+      <div class="ticket-right">
+        <canvas id="qrCanvas"></canvas>
+      </div>
+
+    </div>
+
+    <div class="ticket-warning">
+      ⚠️ No compartas este QR. Puede ser usado por alguien más.
+    </div>
+
+  </div>
+
+</div>
+
+
+<script type="module" src="generator.js"></script>
+</body>
+</html>

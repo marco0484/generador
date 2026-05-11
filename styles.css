@@ -1,0 +1,210 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* BODY */
+body {
+  background: #0b1020;
+  color: #ffffff;
+  min-height: 100vh;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+  background-image:
+    radial-gradient(circle at top right, rgba(124, 58, 237, 0.25), transparent 30%),
+    radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.18), transparent 30%);
+}
+
+/* CARD (GENERATOR UI) */
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  width: 420px;
+}
+
+/* INPUTS */
+input,
+select,
+button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1rem;
+}
+
+/* INPUT STYLE */
+input,
+select {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+/* BUTTON */
+button {
+  background: linear-gradient(90deg, #7c3aed, #2563eb);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+/* ========================= */
+/* 🎟️ TICKET PRO */
+/* ========================= */
+
+.ticket {
+  margin-top: 30px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #111;
+  width: 750px;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+
+/* HEADER */
+.ticket-header {
+  padding: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.ticket-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ticket-meta {
+  font-size: 12px;
+  color: #777;
+}
+
+/* BODY */
+.ticket-body {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px;
+  gap: 40px;
+}
+
+/* LEFT SIDE */
+.ticket-left {
+  flex: 1;
+}
+
+/* RIGHT SIDE (QR) */
+.ticket-right {
+  width: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+/* QR */
+.ticket-right canvas,
+.ticket-right img {
+  width: 180px;
+}
+
+/* TEXT */
+.label {
+  font-size: 12px;
+  color: #777;
+  margin-top: 12px;
+}
+
+.value {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ticket-id {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #999;
+}
+
+/* WARNING */
+.ticket-warning {
+  background: #fff3f3;
+  color: #a33;
+  padding: 15px;
+  font-size: 13px;
+  border-top: 1px solid #eee;
+}
+
+/* HIDDEN */
+.hidden {
+  display: none;
+}
+
+/* ========================= */
+/* 📱 RESPONSIVE */
+/* ========================= */
+
+@media (max-width: 768px) {
+  .ticket {
+    width: 100%;
+  }
+
+  .ticket-body {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ticket-right {
+    width: 100%;
+  }
+}
+
+/* ========================= */
+/* 🖨️ PRINT MODE (CLAVE) */
+/* ========================= */
+
+@media print {
+
+  body {
+    background: white !important;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #ticketCard,
+  #ticketCard * {
+    visibility: visible;
+  }
+
+  #ticketCard {
+    position: relative;
+    margin-top: 40px;
+    width: 700px;
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+
+  button {
+    display: none;
+  }
+}
