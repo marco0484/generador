@@ -14,10 +14,10 @@ function generateTicket() {
   // 💰 Precio Dinamicos
 let price = "";
 
-if (type === "Preventa") {
+if (type === "General") {
+  price = "$150 MXN";
+} else if (type === "Cortesía") {
   price = "$0 MXN";
-} else if (type === "General") {
-  price = "$100 MXN";
 } else if (type === "VIP") {
   price = "$200 MXN";
 }
@@ -66,28 +66,6 @@ QRCode.toCanvas(
   const logo = new Image();
   logo.src = "COSMICPASS.png";
 
-  /*logo.onload = () => {
-    // 🔥 tamaño proporcional (no fijo)
-    const size = qrCanvas.width * 0.22;
-    const x = (qrCanvas.width - size) / 2;
-    const y = (qrCanvas.height - size) / 2;
-
-    // ⚪ fondo blanco circular limpio
-    ctx.beginPath();
-    ctx.arc(qrCanvas.width / 2, qrCanvas.height / 2, size / 1.8, 0, Math.PI * 2);
-    ctx.fillStyle = "#fff";
-    ctx.fill();
-
-    // 🔵 recorte circular (logo redondo)
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(qrCanvas.width / 2, qrCanvas.height / 2, size / 2, 0, Math.PI * 2);
-    ctx.clip();
-
-    ctx.drawImage(logo, x, y, size, size);
-
-    ctx.restore();
-  };*/
 
   logo.onload = () => {
   // 🔥 tamaño proporcional
@@ -269,7 +247,7 @@ const price = ticketData.price;
           <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
   
   <div>
-    <h2 style="margin:0;">NYXAR</h2>
+    <h2 style="margin:0;">BAJO TIERRA</h2>
     <p style="font-size:12px;color:#666;margin:0;">Boleto válido para 1 persona</p>
   </div>
 
@@ -281,7 +259,7 @@ const price = ticketData.price;
 
             <div class="left">
               <p class="label">Organizad@dor</p>
-              <p class="value">Noir Bookings MX</p>
+              <p class="value">Disturbio Sonoro</p>
 
               <p class="label">Cliente</p>
               <p class="value">${name}</p>
@@ -290,16 +268,16 @@ const price = ticketData.price;
               <p class="value">${price}</p>
 
               <p class="label">Fecha</p>
-              <p class="value">8 de mayo de 2026</p>
+              <p class="value">30 de mayo de 2026</p>
 
               <p class="label">Tipo</p>
               <p class="value">${type}</p>
 
               <p class="label">Ubicación</p>
-              <p class="value">Ciudad de México</p>
+              <p class="value">Poniente CDMX</p>
 
               <p class="label">Zona</p>
-              <p class="value">Centro Histórico</p>
+              <p class="value">Un Tunel </p>
 
               <p class="label">Ticket ID</p>
               <p class="value" style="font-size:12px; word-break:break-all;">
@@ -315,7 +293,7 @@ const price = ticketData.price;
           </div>
 
           <div class="warning">
-            ⚠️ No compartas este QR. Puede ser usado por alguien más.
+           🔒Mantén tu QR privado para evitar accesos no autorizados🔒
           </div>
 
         </div>
