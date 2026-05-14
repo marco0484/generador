@@ -1,8 +1,5 @@
 import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm";
-
 let qrReady = false;
-
-// 🎟️ Generar ticket
 function generateTicket() {
   const ticketId = generateSecureId();
   if (!ticketId) return;
