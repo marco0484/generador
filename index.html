@@ -2,63 +2,162 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Cosmic Pass | Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Cosmic Pass | Generador de accesos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Cosmic Pass">
+        <span class="brand-mark">CP</span>
+        <span class="brand-copy">
+          <strong>Cosmic Pass</strong>
+          <small>Access Studio</small>
+        </span>
+      </a>
 
-<div class="card">
-  <h2>🎟️ Generar Ticket</h2>
-
-  <input id="name" placeholder="Nombre del comprador" />
-  <input id="event" placeholder="Evento" />
-
-  <select id="type">
-    <option value="General">Preventa</option>
-    <option value="Cortesía">Cortesía</option>
-    <option value="VIP">VIP</option>
-  </select>
-
-  <button id="generateBtn">Generar QR</button>
-  <button onclick="printTicket()">Descargar PDF</button>
-
-  <!-- 🎟️ TICKET REAL -->
-  <div id="ticketCard" class="ticket hidden">
-
-    <div class="ticket-header">
-      <h2 id="eventName"></h2>
-    </div>
-
-    <div class="ticket-body">
-
-      <div class="ticket-left">
-        <p class="label">Cliente</p>
-        <p class="value" id="ticketName"></p>
-
-        <p class="label">Fecha</p>
-        <p class="value" id="ticketDate"></p>
-
-        <p class="label">Tipo</p>
-        <p class="value" id="ticketType"></p>
-
-        <p class="ticket-id" id="ticketIdText"></p>
+      <div class="system-status">
+        <span class="status-dot"></span>
+        Generador disponible
       </div>
+    </header>
 
-      <div class="ticket-right">
-        <canvas id="qrCanvas"></canvas>
-      </div>
+    <main class="workspace">
+      <section class="editor-panel" aria-labelledby="generatorTitle">
+        <div class="panel-heading">
+          <span class="eyebrow">Nuevo acceso</span>
+          <h1 id="generatorTitle">Genera un QR listo para validar</h1>
+          <p>Captura los datos del asistente y crea un acceso individual con identificador seguro.</p>
+        </div>
 
-    </div>
+        <form id="ticketForm" class="ticket-form" novalidate>
+          <div class="field-group">
+            <label for="name">Nombre del asistente</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Ej. Marco Hernández"
+              autocomplete="name"
+              required
+            >
+          </div>
 
-    <div class="ticket-warning">
-      ⚠️ No compartas este QR. Puede ser usado por alguien más.
-    </div>
+          <div class="field-group">
+            <label for="event">Nombre del evento</label>
+            <input
+              id="event"
+              name="event"
+              type="text"
+              placeholder="Ej. Bajo Tierra"
+              required
+            >
+          </div>
 
+          <div class="field-group">
+            <label for="type">Tipo de acceso</label>
+            <div class="select-wrap">
+              <select id="type" name="type">
+                <option value="General">Preventa · $150 MXN</option>
+                <option value="Cortesía">Cortesía · $0 MXN</option>
+                <option value="VIP">VIP · $200 MXN</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-note">
+            <span class="note-icon">i</span>
+            <p>El QR contiene los datos del acceso codificados y un ID generado con Web Crypto.</p>
+          </div>
+
+          <button id="generateBtn" class="button button-primary" type="submit">
+            <span>Generar acceso</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="preview-panel" aria-labelledby="previewTitle">
+        <div class="preview-toolbar">
+          <div>
+            <span class="eyebrow">Vista previa</span>
+            <h2 id="previewTitle">Acceso digital</h2>
+          </div>
+
+          <span id="previewStatus" class="preview-status">Sin generar</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-visual" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <h3>Tu acceso aparecerá aquí</h3>
+          <p>Completa los datos para revisar el QR antes de descargarlo.</p>
+        </div>
+
+        <article id="ticketCard" class="ticket hidden" aria-live="polite">
+          <div class="ticket-accent"></div>
+
+          <header class="ticket-header">
+            <div>
+              <span class="ticket-kicker">Acceso individual</span>
+              <h2 id="eventName"></h2>
+            </div>
+            <div class="ticket-brand">CP</div>
+          </header>
+
+          <div class="ticket-body">
+            <div class="ticket-information">
+              <div class="ticket-data ticket-data-wide">
+                <span class="label">Asistente</span>
+                <strong class="value" id="ticketName"></strong>
+              </div>
+
+              <div class="ticket-data">
+                <span class="label">Fecha de emisión</span>
+                <strong class="value" id="ticketDate"></strong>
+              </div>
+
+              <div class="ticket-data">
+                <span class="label">Acceso</span>
+                <strong class="value" id="ticketType"></strong>
+              </div>
+
+              <div class="ticket-code">
+                <span class="label">ID del ticket</span>
+                <code id="ticketIdText"></code>
+              </div>
+            </div>
+
+            <div class="ticket-right">
+              <canvas id="qrCanvas" aria-label="Código QR del acceso"></canvas>
+              <span>Escanea para validar</span>
+            </div>
+          </div>
+
+          <footer class="ticket-warning">
+            <span aria-hidden="true">🔒</span>
+            Este QR es único. Evita compartirlo antes del evento.
+          </footer>
+        </article>
+
+        <div class="preview-actions">
+          <button id="downloadQrBtn" class="button button-secondary" type="button" onclick="downloadQR()" disabled>
+            Descargar QR
+          </button>
+          <button id="printBtn" class="button button-dark" type="button" onclick="printTicket()" disabled>
+            Descargar PDF
+          </button>
+        </div>
+      </section>
+    </main>
   </div>
 
-</div>
-
-
-<script type="module" src="generator.js"></script>
+  <script type="module" src="generator.js"></script>
 </body>
 </html>
