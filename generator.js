@@ -530,107 +530,353 @@ function downloadQR() {
   link.remove();
 }
 
-async function printTicket() {
+function printTicket() {
 
   if (!qrReady || !currentTicket) {
     alert("Primero genera un acceso.");
     return;
   }
 
-  const ticketElement = elements.ticketCard;
-
-  if (!ticketElement) {
-    alert("No se encontró el acceso.");
-    return;
-  }
-
-  if (!window.html2canvas) {
-    alert("No se pudo cargar el generador del PDF.");
-    return;
-  }
-
   if (!window.jspdf) {
-    alert("No se pudo cargar jsPDF.");
+    alert("No se pudo cargar el generador PDF.");
+    return;
+  }
+
+  const canvas = elements.qrCanvas;
+
+  if (!canvas) {
+    alert("No se encontró el código QR.");
     return;
   }
 
   try {
 
-    const canvas = await window.html2canvas(
-      ticketElement,
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a4"
+    });
+
+    const qrImage =
+      canvas.toDataURL("image/png", 1);
+
+    /* =========================
+       FONDO
+    ========================= */
+
+    pdf.setFillColor(245, 246, 248);
+    pdf.rect(0, 0, 297, 210, "F");
+
+    /* =========================
+       TICKET
+    ========================= */
+
+    const x = 18;
+    const y = 28;
+    const width = 261;
+    const height = 154;
+
+    pdf.setFillColor(255, 255, 255);
+    pdf.setDrawColor(220, 224, 230);
+
+    pdf.roundedRect(
+      x,
+      y,
+      width,
+      height,
+      6,
+      6,
+      "FD"
+    );
+
+    /* Barra superior */
+
+    pdf.setFillColor(11, 13, 18);
+
+    pdf.roundedRect(
+      x,
+      y,
+      width,
+      8,
+      6,
+      6,
+      "F"
+    );
+
+    pdf.rect(
+      x,
+      y + 4,
+      width,
+      4,
+      "F"
+    );
+
+    /* =========================
+       ENCABEZADO
+    ========================= */
+
+    pdf.setTextColor(100, 107, 118);
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "bold");
+
+    pdf.text(
+      "ACCESO INDIVIDUAL",
+      x + 14,
+      y + 25
+    );
+
+    pdf.setTextColor(11, 13, 18);
+    pdf.setFontSize(22);
+
+    const evento =
+      pdf.splitTextToSize(
+        currentTicket.event,
+        145
+      );
+
+    pdf.text(
+      evento,
+      x + 14,
+      y + 37
+    );
+
+    /* CP */
+
+    pdf.setFillColor(11, 13, 18);
+
+    pdf.roundedRect(
+      x + 222,
+      y + 17,
+      24,
+      24,
+      5,
+      5,
+      "F"
+    );
+
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(12);
+
+    pdf.text(
+      "CP",
+      x + 234,
+      y + 32,
       {
-        scale: 2,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        logging: false
+        align: "center"
       }
     );
 
-    const image =
-      canvas.toDataURL(
-        "image/png",
-        1
+    /* Línea */
+
+    pdf.setDrawColor(230, 232, 236);
+
+    pdf.line(
+      x + 14,
+      y + 51,
+      x + 247,
+      y + 51
+    );
+
+    /* =========================
+       INFORMACIÓN
+    ========================= */
+
+    pdf.setTextColor(115, 122, 134);
+    pdf.setFontSize(8);
+
+    pdf.text(
+      "ASISTENTE",
+      x + 14,
+      y + 67
+    );
+
+    pdf.setTextColor(11, 13, 18);
+    pdf.setFontSize(14);
+    pdf.setFont("helvetica", "bold");
+
+    const nombre =
+      pdf.splitTextToSize(
+        currentTicket.name,
+        125
       );
 
-    const { jsPDF } =
-      window.jspdf;
+    pdf.text(
+      nombre,
+      x + 14,
+      y + 77
+    );
 
-    const pdf =
-      new jsPDF({
-        orientation: "landscape",
-        unit: "mm",
-        format: "a4"
-      });
+    /* Fecha */
 
-    const pageWidth =
-      pdf.internal.pageSize.getWidth();
+    pdf.setTextColor(115, 122, 134);
+    pdf.setFontSize(8);
 
-    const pageHeight =
-      pdf.internal.pageSize.getHeight();
+    pdf.text(
+      "FECHA DE EMISIÓN",
+      x + 14,
+      y + 98
+    );
 
-    const margin = 12;
+    pdf.setTextColor(30, 33, 39);
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
 
-    const maxWidth =
-      pageWidth - (margin * 2);
+    pdf.text(
+      formatDate(currentTicket.issuedAt),
+      x + 14,
+      y + 107
+    );
 
-    const maxHeight =
-      pageHeight - (margin * 2);
+    /* Tipo */
 
-    const ratio =
-      Math.min(
-        maxWidth / canvas.width,
-        maxHeight / canvas.height
-      );
+    pdf.setTextColor(115, 122, 134);
+    pdf.setFontSize(8);
 
-    const imageWidth =
-      canvas.width * ratio;
+    pdf.text(
+      "TIPO DE ACCESO",
+      x + 82,
+      y + 98
+    );
 
-    const imageHeight =
-      canvas.height * ratio;
+    pdf.setTextColor(30, 33, 39);
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "bold");
 
-    const x =
-      (pageWidth - imageWidth) / 2;
+    pdf.text(
+      currentTicket.accessLabel,
+      x + 82,
+      y + 107
+    );
 
-    const y =
-      (pageHeight - imageHeight) / 2;
+    /* Precio */
+
+    pdf.setTextColor(115, 122, 134);
+    pdf.setFontSize(8);
+
+    pdf.text(
+      "PRECIO",
+      x + 132,
+      y + 98
+    );
+
+    pdf.setTextColor(30, 33, 39);
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "bold");
+
+    pdf.text(
+      currentTicket.price,
+      x + 132,
+      y + 107
+    );
+
+    /* ID */
+
+    pdf.setTextColor(115, 122, 134);
+    pdf.setFontSize(8);
+
+    pdf.text(
+      "ID DEL TICKET",
+      x + 14,
+      y + 125
+    );
+
+    pdf.setTextColor(70, 75, 84);
+    pdf.setFontSize(8);
+    pdf.setFont("courier", "normal");
+
+    pdf.text(
+      currentTicket.id,
+      x + 14,
+      y + 134
+    );
+
+    /* =========================
+       QR
+    ========================= */
+
+    pdf.setFillColor(248, 249, 250);
+    pdf.setDrawColor(230, 232, 236);
+
+    pdf.roundedRect(
+      x + 177,
+      y + 58,
+      70,
+      82,
+      5,
+      5,
+      "FD"
+    );
 
     pdf.addImage(
-      image,
+      qrImage,
       "PNG",
-      x,
-      y,
-      imageWidth,
-      imageHeight
+      x + 184,
+      y + 64,
+      56,
+      56
     );
+
+    pdf.setTextColor(100, 107, 118);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8);
+
+    pdf.text(
+      "ESCANEA PARA VALIDAR",
+      x + 212,
+      y + 130,
+      {
+        align: "center"
+      }
+    );
+
+    /* =========================
+       PIE
+    ========================= */
+
+    pdf.setTextColor(100, 107, 118);
+    pdf.setFontSize(8);
+    pdf.setFont("helvetica", "normal");
+
+    pdf.text(
+      "Este QR es único. Evita compartirlo antes del evento.",
+      x + 14,
+      y + 146
+    );
+
+    /* =========================
+       DESCARGA
+    ========================= */
 
     const fileName =
       createSafeFileName(
         `Acceso-${currentTicket.event}-${currentTicket.name}`
       );
 
-    pdf.save(
-      `${fileName}.pdf`
-    );
+    const pdfBlob =
+      pdf.output("blob");
+
+    const pdfUrl =
+      URL.createObjectURL(pdfBlob);
+
+    const link =
+      document.createElement("a");
+
+    link.href = pdfUrl;
+
+    link.download =
+      `${fileName}.pdf`;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(pdfUrl);
+    }, 5000);
 
   } catch (error) {
 
@@ -640,7 +886,7 @@ async function printTicket() {
     );
 
     alert(
-      "No se pudo generar el PDF."
+      "No se pudo generar el PDF. Revisa la consola."
     );
   }
 }
