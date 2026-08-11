@@ -530,396 +530,119 @@ function downloadQR() {
   link.remove();
 }
 
-/* =========================================================
-   IMPRESIÓN Y DESCARGA COMO PDF
-========================================================= */
+async function printTicket() {
 
-function printTicket() {
   if (!qrReady || !currentTicket) {
     alert("Primero genera un acceso.");
     return;
   }
 
-  const canvas = elements.qrCanvas;
+  const ticketElement = elements.ticketCard;
 
-  if (!canvas) {
-    alert("No se encontró el código QR.");
+  if (!ticketElement) {
+    alert("No se encontró el acceso.");
     return;
   }
 
-  const qrImage =
-    canvas.toDataURL("image/png", 1);
+  if (!window.html2canvas) {
+    alert("No se pudo cargar el generador del PDF.");
+    return;
+  }
 
-  const printWindow = window.open(
-    "",
-    "_blank",
-    "width=950,height=750"
-  );
+  if (!window.jspdf) {
+    alert("No se pudo cargar jsPDF.");
+    return;
+  }
 
-  if (!printWindow) {
-    alert(
-      "El navegador bloqueó la ventana del PDF. Permite las ventanas emergentes e inténtalo nuevamente."
+  try {
+
+    const canvas = await window.html2canvas(
+      ticketElement,
+      {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        logging: false
+      }
     );
 
-    return;
+    const image =
+      canvas.toDataURL(
+        "image/png",
+        1
+      );
+
+    const { jsPDF } =
+      window.jspdf;
+
+    const pdf =
+      new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4"
+      });
+
+    const pageWidth =
+      pdf.internal.pageSize.getWidth();
+
+    const pageHeight =
+      pdf.internal.pageSize.getHeight();
+
+    const margin = 12;
+
+    const maxWidth =
+      pageWidth - (margin * 2);
+
+    const maxHeight =
+      pageHeight - (margin * 2);
+
+    const ratio =
+      Math.min(
+        maxWidth / canvas.width,
+        maxHeight / canvas.height
+      );
+
+    const imageWidth =
+      canvas.width * ratio;
+
+    const imageHeight =
+      canvas.height * ratio;
+
+    const x =
+      (pageWidth - imageWidth) / 2;
+
+    const y =
+      (pageHeight - imageHeight) / 2;
+
+    pdf.addImage(
+      image,
+      "PNG",
+      x,
+      y,
+      imageWidth,
+      imageHeight
+    );
+
+    const fileName =
+      createSafeFileName(
+        `Acceso-${currentTicket.event}-${currentTicket.name}`
+      );
+
+    pdf.save(
+      `${fileName}.pdf`
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Error generando PDF:",
+      error
+    );
+
+    alert(
+      "No se pudo generar el PDF."
+    );
   }
-
-  const safeTicket = {
-    event: escapeHTML(currentTicket.event),
-    name: escapeHTML(currentTicket.name),
-    accessLabel: escapeHTML(currentTicket.accessLabel),
-    type: escapeHTML(currentTicket.type),
-    price: escapeHTML(currentTicket.price),
-    id: escapeHTML(currentTicket.id),
-    date: escapeHTML(formatDate(currentTicket.issuedAt))
-  };
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-
-    <html lang="es">
-      <head>
-        <meta charset="UTF-8">
-
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0"
-        >
-
-        <title>
-          Acceso ${safeTicket.event}
-        </title>
-
-        <style>
-          * {
-            box-sizing: border-box;
-          }
-
-          body {
-            margin: 0;
-            padding: 40px;
-            background: #f1f3f6;
-            color: #0b0d12;
-            font-family:
-              Inter,
-              Arial,
-              sans-serif;
-          }
-
-          .print-page {
-            width: 100%;
-            max-width: 820px;
-            margin: 0 auto;
-          }
-
-          .ticket {
-            position: relative;
-            overflow: hidden;
-            background: #ffffff;
-            border: 1px solid #dfe3e8;
-            border-radius: 24px;
-            box-shadow:
-              0 24px 60px
-              rgba(11, 13, 18, 0.12);
-          }
-
-          .ticket-accent {
-            height: 8px;
-            background: #0b0d12;
-          }
-
-          .ticket-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 30px;
-            padding: 30px;
-            border-bottom: 1px solid #e7e9ed;
-          }
-
-          .ticket-kicker {
-            display: block;
-            margin-bottom: 8px;
-            color: #6b7280;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-          }
-
-          h1 {
-            margin: 0;
-            font-size: 30px;
-            line-height: 1.1;
-          }
-
-          .ticket-brand {
-            display: grid;
-            width: 58px;
-            height: 58px;
-            place-items: center;
-            flex-shrink: 0;
-            border-radius: 18px;
-            background: #0b0d12;
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: 800;
-          }
-
-          .ticket-body {
-            display: grid;
-            grid-template-columns:
-              minmax(0, 1fr)
-              270px;
-            gap: 32px;
-            padding: 30px;
-          }
-
-          .ticket-information {
-            display: grid;
-            grid-template-columns:
-              repeat(2, minmax(0, 1fr));
-            gap: 22px;
-            align-content: start;
-          }
-
-          .ticket-data-wide,
-          .ticket-code {
-            grid-column: 1 / -1;
-          }
-
-          .label {
-            display: block;
-            margin-bottom: 6px;
-            color: #747b87;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-          }
-
-          .value {
-            display: block;
-            font-size: 17px;
-            line-height: 1.4;
-          }
-
-          .ticket-code {
-            margin-top: 4px;
-            padding-top: 20px;
-            border-top: 1px solid #e7e9ed;
-          }
-
-          code {
-            display: block;
-            color: #414753;
-            font-family:
-              "Courier New",
-              monospace;
-            font-size: 12px;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-          }
-
-          .ticket-right {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            min-height: 280px;
-            padding: 18px;
-            border: 1px solid #e7e9ed;
-            border-radius: 20px;
-            background: #f8f9fa;
-          }
-
-          .ticket-right img {
-            display: block;
-            width: 100%;
-            max-width: 230px;
-            height: auto;
-            border-radius: 10px;
-          }
-
-          .ticket-right span {
-            color: #68707c;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-          }
-
-          .ticket-warning {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 18px 30px;
-            border-top: 1px solid #e7e9ed;
-            background: #f7f8fa;
-            color: #505762;
-            font-size: 13px;
-            font-weight: 500;
-          }
-
-          .print-note {
-            margin: 18px 0 0;
-            color: #747b87;
-            font-size: 11px;
-            text-align: center;
-          }
-
-          @media print {
-            @page {
-              size: auto;
-              margin: 12mm;
-            }
-
-            body {
-              padding: 0;
-              background: #ffffff;
-            }
-
-            .ticket {
-              box-shadow: none;
-              break-inside: avoid;
-            }
-
-            .print-note {
-              display: none;
-            }
-          }
-
-          @media (max-width: 700px) {
-            body {
-              padding: 16px;
-            }
-
-            .ticket-body {
-              grid-template-columns: 1fr;
-            }
-
-            .ticket-information {
-              grid-template-columns: 1fr;
-            }
-
-            .ticket-data-wide,
-            .ticket-code {
-              grid-column: auto;
-            }
-          }
-        </style>
-      </head>
-
-      <body>
-        <main class="print-page">
-          <article class="ticket">
-            <div class="ticket-accent"></div>
-
-            <header class="ticket-header">
-              <div>
-                <span class="ticket-kicker">
-                  Acceso individual
-                </span>
-
-                <h1>${safeTicket.event}</h1>
-              </div>
-
-              <div class="ticket-brand">
-                CP
-              </div>
-            </header>
-
-            <div class="ticket-body">
-              <section class="ticket-information">
-                <div class="ticket-data ticket-data-wide">
-                  <span class="label">
-                    Asistente
-                  </span>
-
-                  <strong class="value">
-                    ${safeTicket.name}
-                  </strong>
-                </div>
-
-                <div class="ticket-data">
-                  <span class="label">
-                    Fecha de emisión
-                  </span>
-
-                  <strong class="value">
-                    ${safeTicket.date}
-                  </strong>
-                </div>
-
-                <div class="ticket-data">
-                  <span class="label">
-                    Tipo de acceso
-                  </span>
-
-                  <strong class="value">
-                    ${safeTicket.accessLabel}
-                  </strong>
-                </div>
-
-                <div class="ticket-data">
-                  <span class="label">
-                    Precio
-                  </span>
-
-                  <strong class="value">
-                    ${safeTicket.price}
-                  </strong>
-                </div>
-
-                <div class="ticket-code">
-                  <span class="label">
-                    ID del ticket
-                  </span>
-
-                  <code>
-                    ${safeTicket.id}
-                  </code>
-                </div>
-              </section>
-
-              <aside class="ticket-right">
-                <img
-                  src="${qrImage}"
-                  alt="Código QR del acceso"
-                >
-
-                <span>
-                  Escanea para validar
-                </span>
-              </aside>
-            </div>
-
-            <footer class="ticket-warning">
-              <span>🔒</span>
-
-              <span>
-                Este QR es único. Evita compartirlo antes del evento.
-              </span>
-            </footer>
-          </article>
-
-          <p class="print-note">
-            Cosmic Pass · Acceso digital generado automáticamente
-          </p>
-        </main>
-      </body>
-    </html>
-  `);
-
-  printWindow.document.close();
-
-  printWindow.onload = () => {
-    window.setTimeout(() => {
-      printWindow.focus();
-      printWindow.print();
-    }, 400);
-  };
 }
 
 /* =========================================================
