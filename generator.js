@@ -531,7 +531,6 @@ function downloadQR() {
 }
 
 function printTicket() {
-
   if (!qrReady || !currentTicket) {
     alert("Primero genera un acceso.");
     return;
@@ -550,7 +549,6 @@ function printTicket() {
   }
 
   try {
-
     const { jsPDF } = window.jspdf;
 
     const pdf = new jsPDF({
@@ -559,335 +557,310 @@ function printTicket() {
       format: "a4"
     });
 
-    const qrImage =
-      canvas.toDataURL("image/png", 1);
+    const qrImage = canvas.toDataURL("image/png", 1);
+
+    const COLORS = {
+      page: [244, 243, 248],
+      white: [255, 255, 255],
+      ink: [18, 18, 24],
+      muted: [105, 108, 121],
+      line: [226, 225, 233],
+      soft: [248, 247, 251],
+      accent: [120, 87, 255],
+      accentSoft: [239, 235, 255],
+      accentInk: [84, 57, 198],
+      successSoft: [239, 252, 244],
+      successInk: [21, 128, 61]
+    };
+
+    const compactDate = new Intl.DateTimeFormat("es-MX", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date(currentTicket.issuedAt));
+
+    const drawLabel = (text, px, py) => {
+      pdf.setTextColor(...COLORS.muted);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7.5);
+      pdf.text(text.toUpperCase(), px, py);
+    };
+
+    const drawInfoCard = ({ x, y, width, label, value, accent = false }) => {
+      pdf.setFillColor(...(accent ? COLORS.accentSoft : COLORS.soft));
+      pdf.setDrawColor(...(accent ? [220, 212, 255] : COLORS.line));
+      pdf.roundedRect(x, y, width, 24, 4, 4, "FD");
+
+      pdf.setTextColor(...(accent ? COLORS.accentInk : COLORS.muted));
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(6.8);
+      pdf.text(label.toUpperCase(), x + 5, y + 7.5);
+
+      pdf.setTextColor(...COLORS.ink);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10.5);
+
+      const valueLines = pdf.splitTextToSize(String(value), width - 10).slice(0, 2);
+      pdf.text(valueLines, x + 5, y + 16);
+    };
 
     /* =========================
-       FONDO
+       PÁGINA
     ========================= */
 
-    pdf.setFillColor(245, 246, 248);
+    pdf.setFillColor(...COLORS.page);
     pdf.rect(0, 0, 297, 210, "F");
 
+    /* Detalle decorativo sutil */
+    pdf.setFillColor(...COLORS.accentSoft);
+    pdf.circle(286, 16, 28, "F");
+    pdf.setFillColor(235, 232, 246);
+    pdf.circle(10, 202, 34, "F");
+
     /* =========================
-       TICKET
+       TICKET PRINCIPAL
     ========================= */
 
-    const x = 18;
-    const y = 28;
-    const width = 261;
-    const height = 154;
+    const x = 16;
+    const y = 20;
+    const width = 265;
+    const height = 170;
 
-    pdf.setFillColor(255, 255, 255);
-    pdf.setDrawColor(220, 224, 230);
+    pdf.setFillColor(...COLORS.white);
+    pdf.setDrawColor(...COLORS.line);
+    pdf.roundedRect(x, y, width, height, 7, 7, "FD");
 
-    pdf.roundedRect(
-      x,
-      y,
-      width,
-      height,
-      6,
-      6,
-      "FD"
-    );
-
-    /* Barra superior */
-
-    pdf.setFillColor(11, 13, 18);
-
-    pdf.roundedRect(
-      x,
-      y,
-      width,
-      8,
-      6,
-      6,
-      "F"
-    );
-
-    pdf.rect(
-      x,
-      y + 4,
-      width,
-      4,
-      "F"
-    );
+    /* Acento superior limpio */
+    pdf.setFillColor(...COLORS.accent);
+    pdf.roundedRect(x, y, width, 6, 7, 7, "F");
+    pdf.rect(x, y + 3, width, 3, "F");
 
     /* =========================
        ENCABEZADO
     ========================= */
 
-    pdf.setTextColor(100, 107, 118);
-    pdf.setFontSize(9);
+    pdf.setFillColor(...COLORS.accentSoft);
+    pdf.roundedRect(x + 14, y + 17, 36, 9, 4.5, 4.5, "F");
+
+    pdf.setTextColor(...COLORS.accentInk);
     pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(7.2);
+    pdf.text("ACCESO DIGITAL", x + 32, y + 22.8, { align: "center" });
 
-    pdf.text(
-      "ACCESO INDIVIDUAL",
-      x + 14,
-      y + 25
-    );
-
-    pdf.setTextColor(11, 13, 18);
-    pdf.setFontSize(22);
-
-    const evento =
-      pdf.splitTextToSize(
-        currentTicket.event,
-        145
-      );
-
-    pdf.text(
-      evento,
-      x + 14,
-      y + 37
-    );
-
-    /* CP */
-
-    pdf.setFillColor(11, 13, 18);
-
-    pdf.roundedRect(
-      x + 222,
-      y + 17,
-      24,
-      24,
-      5,
-      5,
-      "F"
-    );
-
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(12);
-
-    pdf.text(
-      "CP",
-      x + 234,
-      y + 32,
-      {
-        align: "center"
-      }
-    );
-
-    /* Línea */
-
-    pdf.setDrawColor(230, 232, 236);
-
-    pdf.line(
-      x + 14,
-      y + 51,
-      x + 247,
-      y + 51
-    );
-
-    /* =========================
-       INFORMACIÓN
-    ========================= */
-
-    pdf.setTextColor(115, 122, 134);
-    pdf.setFontSize(8);
-
-    pdf.text(
-      "ASISTENTE",
-      x + 14,
-      y + 67
-    );
-
-    pdf.setTextColor(11, 13, 18);
-    pdf.setFontSize(14);
+    /* Wordmark sin cuadro negro */
+    pdf.setTextColor(...COLORS.ink);
     pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11);
+    pdf.text("COSMIC", x + width - 14, y + 19.5, { align: "right" });
 
-    const nombre =
-      pdf.splitTextToSize(
-        currentTicket.name,
-        125
-      );
+    pdf.setTextColor(...COLORS.accent);
+    pdf.setFontSize(11);
+    pdf.text("PASS", x + width - 14, y + 25.5, { align: "right" });
 
-    pdf.text(
-      nombre,
-      x + 14,
-      y + 77
-    );
+    const eventMaxWidth = 158;
+    let eventFontSize = 26;
+    let eventLines;
 
-    /* Fecha */
+    do {
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(eventFontSize);
+      eventLines = pdf.splitTextToSize(currentTicket.event, eventMaxWidth);
+      eventFontSize -= 1;
+    } while (eventLines.length > 2 && eventFontSize > 18);
 
-    pdf.setTextColor(115, 122, 134);
-    pdf.setFontSize(8);
+    pdf.setTextColor(...COLORS.ink);
+    pdf.setFontSize(eventFontSize + 1);
+    pdf.text(eventLines.slice(0, 2), x + 14, y + 40);
 
-    pdf.text(
-      "FECHA DE EMISIÓN",
-      x + 14,
-      y + 98
-    );
-
-    pdf.setTextColor(30, 33, 39);
-    pdf.setFontSize(10);
+    pdf.setTextColor(...COLORS.muted);
     pdf.setFont("helvetica", "normal");
-
+    pdf.setFontSize(8.8);
     pdf.text(
-      formatDate(currentTicket.issuedAt),
+      "Presenta este acceso en la entrada. El código QR es individual y de un solo uso.",
       x + 14,
-      y + 107
+      y + 58
     );
 
-    /* Tipo */
-
-    pdf.setTextColor(115, 122, 134);
-    pdf.setFontSize(8);
-
-    pdf.text(
-      "TIPO DE ACCESO",
-      x + 82,
-      y + 98
-    );
-
-    pdf.setTextColor(30, 33, 39);
-    pdf.setFontSize(10);
-    pdf.setFont("helvetica", "bold");
-
-    pdf.text(
-      currentTicket.accessLabel,
-      x + 82,
-      y + 107
-    );
-
-    /* Precio */
-
-    pdf.setTextColor(115, 122, 134);
-    pdf.setFontSize(8);
-
-    pdf.text(
-      "PRECIO",
-      x + 132,
-      y + 98
-    );
-
-    pdf.setTextColor(30, 33, 39);
-    pdf.setFontSize(10);
-    pdf.setFont("helvetica", "bold");
-
-    pdf.text(
-      currentTicket.price,
-      x + 132,
-      y + 107
-    );
-
-    /* ID */
-
-    pdf.setTextColor(115, 122, 134);
-    pdf.setFontSize(8);
-
-    pdf.text(
-      "ID DEL TICKET",
-      x + 14,
-      y + 125
-    );
-
-    pdf.setTextColor(70, 75, 84);
-    pdf.setFontSize(8);
-    pdf.setFont("courier", "normal");
-
-    pdf.text(
-      currentTicket.id,
-      x + 14,
-      y + 134
-    );
+    pdf.setDrawColor(...COLORS.line);
+    pdf.line(x + 14, y + 66, x + width - 14, y + 66);
 
     /* =========================
-       QR
+       ZONA IZQUIERDA · DATOS
     ========================= */
 
-    pdf.setFillColor(248, 249, 250);
-    pdf.setDrawColor(230, 232, 236);
+    const leftX = x + 14;
+    const leftWidth = 158;
+    const contentY = y + 80;
 
-    pdf.roundedRect(
-      x + 177,
-      y + 58,
-      70,
-      82,
-      5,
-      5,
-      "FD"
-    );
+    drawLabel("Asistente", leftX, contentY);
+
+    let nameFontSize = 18;
+    let nameLines;
+
+    do {
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(nameFontSize);
+      nameLines = pdf.splitTextToSize(currentTicket.name, leftWidth - 4);
+      nameFontSize -= 1;
+    } while (nameLines.length > 2 && nameFontSize > 13);
+
+    pdf.setTextColor(...COLORS.ink);
+    pdf.setFontSize(nameFontSize + 1);
+    pdf.text(nameLines.slice(0, 2), leftX, contentY + 11);
+
+    const cardsY = y + 111;
+    const gap = 5;
+    const cardWidth = (leftWidth - gap * 2) / 3;
+
+    drawInfoCard({
+      x: leftX,
+      y: cardsY,
+      width: cardWidth,
+      label: "Emisión",
+      value: compactDate
+    });
+
+    drawInfoCard({
+      x: leftX + cardWidth + gap,
+      y: cardsY,
+      width: cardWidth,
+      label: "Acceso",
+      value: currentTicket.accessLabel,
+      accent: true
+    });
+
+    drawInfoCard({
+      x: leftX + (cardWidth + gap) * 2,
+      y: cardsY,
+      width: cardWidth,
+      label: "Precio",
+      value: currentTicket.price
+    });
+
+    /* ID / Folio */
+    pdf.setFillColor(...COLORS.soft);
+    pdf.setDrawColor(...COLORS.line);
+    pdf.roundedRect(leftX, y + 142, leftWidth, 17, 4, 4, "FD");
+
+    pdf.setTextColor(...COLORS.muted);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(6.8);
+    pdf.text("ID DEL TICKET", leftX + 5, y + 148.5);
+
+    pdf.setTextColor(73, 76, 87);
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(7.6);
+    pdf.text(currentTicket.id, leftX + 5, y + 155.2);
+
+    /* =========================
+       SEPARADOR / QR
+    ========================= */
+
+    const separatorX = x + 181;
+    pdf.setDrawColor(214, 212, 223);
+    pdf.setLineDashPattern([1.5, 1.5], 0);
+    pdf.line(separatorX, y + 76, separatorX, y + 159);
+    pdf.setLineDashPattern([], 0);
+
+    /* Muescas visuales tipo ticket */
+    pdf.setFillColor(...COLORS.page);
+    pdf.circle(separatorX, y + 73, 4.2, "F");
+    pdf.circle(separatorX, y + 163, 4.2, "F");
+
+    const qrCardX = x + 193;
+    const qrCardY = y + 76;
+    const qrCardW = 58;
+    const qrCardH = 83;
+
+    pdf.setFillColor(...COLORS.soft);
+    pdf.setDrawColor(...COLORS.line);
+    pdf.roundedRect(qrCardX, qrCardY, qrCardW, qrCardH, 6, 6, "FD");
+
+    pdf.setTextColor(...COLORS.ink);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8.5);
+    pdf.text("VALIDA TU ACCESO", qrCardX + qrCardW / 2, qrCardY + 10, {
+      align: "center"
+    });
+
+    pdf.setFillColor(...COLORS.white);
+    pdf.setDrawColor(232, 230, 238);
+    pdf.roundedRect(qrCardX + 7, qrCardY + 15, 44, 44, 4, 4, "FD");
 
     pdf.addImage(
       qrImage,
       "PNG",
-      x + 184,
-      y + 64,
-      56,
-      56
+      qrCardX + 9,
+      qrCardY + 17,
+      40,
+      40
     );
 
-    pdf.setTextColor(100, 107, 118);
+    pdf.setFillColor(...COLORS.successSoft);
+    pdf.roundedRect(qrCardX + 10, qrCardY + 64, 38, 8, 4, 4, "F");
+
+    pdf.setTextColor(...COLORS.successInk);
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(8);
+    pdf.setFontSize(6.8);
+    pdf.text("LISTO PARA ESCANEAR", qrCardX + qrCardW / 2, qrCardY + 69.2, {
+      align: "center"
+    });
 
-    pdf.text(
-      "ESCANEA PARA VALIDAR",
-      x + 212,
-      y + 130,
-      {
-        align: "center"
-      }
-    );
+    pdf.setTextColor(...COLORS.muted);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(6.6);
+    pdf.text("Brillo alto · QR completo", qrCardX + qrCardW / 2, qrCardY + 78, {
+      align: "center"
+    });
 
     /* =========================
        PIE
     ========================= */
 
-    pdf.setTextColor(100, 107, 118);
-    pdf.setFontSize(8);
-    pdf.setFont("helvetica", "normal");
+    pdf.setFillColor(...COLORS.accent);
+    pdf.circle(x + 15.8, y + 166.2, 1.25, "F");
 
+    pdf.setTextColor(...COLORS.muted);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7.2);
     pdf.text(
-      "Este QR es único. Evita compartirlo antes del evento.",
-      x + 14,
-      y + 146
+      "Protege tu acceso: no compartas capturas del QR antes del evento.",
+      x + 20,
+      y + 168.5
     );
+
+    pdf.setTextColor(...COLORS.muted);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(7.2);
+    pdf.text("COSMIC PASS", x + width - 14, y + 168.5, { align: "right" });
 
     /* =========================
        DESCARGA
     ========================= */
 
-    const fileName =
-      createSafeFileName(
-        `Acceso-${currentTicket.event}-${currentTicket.name}`
-      );
+    const fileName = createSafeFileName(
+      `Acceso-${currentTicket.event}-${currentTicket.name}`
+    );
 
-    const pdfBlob =
-      pdf.output("blob");
-
-    const pdfUrl =
-      URL.createObjectURL(pdfBlob);
-
-    const link =
-      document.createElement("a");
+    const pdfBlob = pdf.output("blob");
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    const link = document.createElement("a");
 
     link.href = pdfUrl;
-
-    link.download =
-      `${fileName}.pdf`;
+    link.download = `${fileName}.pdf`;
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
     setTimeout(() => {
       URL.revokeObjectURL(pdfUrl);
     }, 5000);
-
   } catch (error) {
-
-    console.error(
-      "Error generando PDF:",
-      error
-    );
-
-    alert(
-      "No se pudo generar el PDF. Revisa la consola."
-    );
+    console.error("Error generando PDF:", error);
+    alert("No se pudo generar el PDF. Revisa la consola.");
   }
 }
 

@@ -2,163 +2,1164 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0d12">
-  <title>Cosmic Pass | Generador de accesos</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta name="theme-color" content="#07070b">
+
+  <meta
+    name="description"
+    content="Cosmic Pass · Generador profesional de accesos digitales."
+  >
+
+  <title>Cosmic Pass | Access Studio</title>
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Cosmic Pass">
-        <span class="brand-mark">CP</span>
-        <span class="brand-copy">
-          <strong>Cosmic Pass</strong>
-          <small>Access Studio</small>
-        </span>
-      </a>
 
-      <div class="system-status">
-        <span class="status-dot"></span>
-        Generador disponible
-      </div>
-    </header>
+  <!-- =====================================================
+       BACKGROUND FX
+  ====================================================== -->
 
-    <main class="workspace">
-      <section class="editor-panel" aria-labelledby="generatorTitle">
-        <div class="panel-heading">
-          <span class="eyebrow">Nuevo acceso</span>
-          <h1 id="generatorTitle">Genera un QR listo para validar</h1>
-          <p>Captura los datos del asistente y crea un acceso individual con identificador seguro.</p>
-        </div>
+  <div class="app-background" aria-hidden="true">
+    <div class="bg-grid"></div>
 
-        <form id="ticketForm" class="ticket-form" novalidate>
-          <div class="field-group">
-            <label for="name">Nombre del asistente</label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              placeholder="Ej. Marco Hernández"
-              autocomplete="name"
-              required
-            >
-          </div>
+    <div class="bg-glow bg-glow-one"></div>
+    <div class="bg-glow bg-glow-two"></div>
 
-          <div class="field-group">
-            <label for="event">Nombre del evento</label>
-            <input
-              id="event"
-              name="event"
-              type="text"
-              placeholder="Ej. Bajo Tierra"
-              required
-            >
-          </div>
+    <div class="bg-orbit bg-orbit-one"></div>
+    <div class="bg-orbit bg-orbit-two"></div>
 
-          <div class="field-group">
-            <label for="type">Tipo de acceso</label>
-            <div class="select-wrap">
-              <select id="type" name="type">
-                <option value="General">Preventa · $150 MXN</option>
-                <option value="Cortesía">Cortesía · $0 MXN</option>
-                <option value="VIP">VIP · $200 MXN</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-note">
-            <span class="note-icon">i</span>
-            <p>El QR contiene los datos del acceso codificados y un ID generado con Web Crypto.</p>
-          </div>
-
-          <button id="generateBtn" class="button button-primary" type="submit">
-            <span>Generar acceso</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </form>
-      </section>
-
-      <section class="preview-panel" aria-labelledby="previewTitle">
-        <div class="preview-toolbar">
-          <div>
-            <span class="eyebrow">Vista previa</span>
-            <h2 id="previewTitle">Acceso digital</h2>
-          </div>
-
-          <span id="previewStatus" class="preview-status">Sin generar</span>
-        </div>
-
-        <div id="emptyState" class="empty-state">
-          <div class="empty-visual" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <h3>Tu acceso aparecerá aquí</h3>
-          <p>Completa los datos para revisar el QR antes de descargarlo.</p>
-        </div>
-
-        <article id="ticketCard" class="ticket hidden" aria-live="polite">
-          <div class="ticket-accent"></div>
-
-          <header class="ticket-header">
-            <div>
-              <span class="ticket-kicker">Acceso individual</span>
-              <h2 id="eventName"></h2>
-            </div>
-            <div class="ticket-brand">CP</div>
-          </header>
-
-          <div class="ticket-body">
-            <div class="ticket-information">
-              <div class="ticket-data ticket-data-wide">
-                <span class="label">Asistente</span>
-                <strong class="value" id="ticketName"></strong>
-              </div>
-
-              <div class="ticket-data">
-                <span class="label">Fecha de emisión</span>
-                <strong class="value" id="ticketDate"></strong>
-              </div>
-
-              <div class="ticket-data">
-                <span class="label">Acceso</span>
-                <strong class="value" id="ticketType"></strong>
-              </div>
-
-              <div class="ticket-code">
-                <span class="label">ID del ticket</span>
-                <code id="ticketIdText"></code>
-              </div>
-            </div>
-
-            <div class="ticket-right">
-              <canvas id="qrCanvas" aria-label="Código QR del acceso"></canvas>
-              <span>Escanea para validar</span>
-            </div>
-          </div>
-
-          <footer class="ticket-warning">
-            <span aria-hidden="true">🔒</span>
-            Este QR es único. Evita compartirlo antes del evento.
-          </footer>
-        </article>
-
-        <div class="preview-actions">
-          <button id="downloadQrBtn" class="button button-secondary" type="button" onclick="downloadQR()" disabled>
-            Descargar QR
-          </button>
-          <button id="printBtn" class="button button-dark" type="button" onclick="printTicket()" disabled>
-            Descargar PDF
-          </button>
-        </div>
-      </section>
-    </main>
+    <div class="bg-noise"></div>
   </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script type="module" src="generator.js"></script>
+
+  <!-- =====================================================
+       APP
+  ====================================================== -->
+
+  <div class="app-shell">
+
+
+    <!-- ===================================================
+         TOPBAR
+    ==================================================== -->
+
+    <header class="topbar">
+
+      <a
+        href="#"
+        class="brand"
+        aria-label="Cosmic Pass"
+      >
+
+        <div class="brand-symbol" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="brand-copy">
+          <strong>COSMIC PASS</strong>
+          <small>ACCESS STUDIO</small>
+        </div>
+
+      </a>
+
+
+      <div class="topbar-right">
+
+        <div class="topbar-security">
+          <span class="security-icon">✦</span>
+
+          <div>
+            <small>SECURE SYSTEM</small>
+            <strong>Access control</strong>
+          </div>
+        </div>
+
+
+        <div class="system-status">
+          <span class="status-dot"></span>
+
+          <div>
+            <small>STATUS</small>
+            <strong>Generador disponible</strong>
+          </div>
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- ===================================================
+         INTRO
+    ==================================================== -->
+
+    <section class="page-intro">
+
+      <div class="page-intro-copy">
+
+        <span class="section-tag">
+          <span></span>
+          DIGITAL ACCESS SYSTEM
+        </span>
+
+        <h1>
+          Crea accesos que
+          <span class="headline-highlight">
+            formen parte del evento.
+          </span>
+        </h1>
+
+        <p>
+          Diseña, genera y distribuye tickets digitales con QR único,
+          identificador seguro y validación lista para puerta.
+        </p>
+
+      </div>
+
+
+      <div class="intro-stats">
+
+        <div class="intro-stat">
+          <strong>QR</strong>
+          <span>High correction</span>
+        </div>
+
+        <div class="intro-stat">
+          <strong>UNIQUE</strong>
+          <span>Secure ticket ID</span>
+        </div>
+
+        <div class="intro-stat">
+          <strong>PDF</strong>
+          <span>Ready to share</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         WORKSPACE
+    ==================================================== -->
+
+    <main class="workspace">
+
+
+      <!-- =================================================
+           LEFT · GENERATOR
+      ================================================== -->
+
+      <section
+        class="editor-panel"
+        aria-labelledby="generatorTitle"
+      >
+
+
+        <!-- Panel heading -->
+
+        <div class="panel-topline">
+
+          <div class="panel-index">
+            <span>01</span>
+          </div>
+
+          <div class="panel-topline-copy">
+            <span class="eyebrow">CONFIGURACIÓN</span>
+            <small>Nuevo acceso</small>
+          </div>
+
+        </div>
+
+
+        <div class="panel-heading">
+
+          <h2 id="generatorTitle">
+            Configura tu acceso
+          </h2>
+
+          <p>
+            Ingresa la información del asistente para crear
+            un ticket individual listo para validación.
+          </p>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form
+          id="ticketForm"
+          class="ticket-form"
+          novalidate
+        >
+
+
+          <!-- NAME -->
+
+          <div class="field-group">
+
+            <div class="field-header">
+              <label for="name">
+                Nombre del asistente
+              </label>
+
+              <span>01</span>
+            </div>
+
+
+            <div class="input-shell">
+
+              <div class="input-icon" aria-hidden="true">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                >
+                  <circle cx="12" cy="8" r="4"></circle>
+
+                  <path
+                    d="M4.5 20c.8-3.4 3.3-5.3 7.5-5.3s6.7 1.9 7.5 5.3"
+                  ></path>
+                </svg>
+
+              </div>
+
+
+              <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Ej. Marco Hernández"
+                autocomplete="name"
+                required
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- EVENT -->
+
+          <div class="field-group">
+
+            <div class="field-header">
+              <label for="event">
+                Nombre del evento
+              </label>
+
+              <span>02</span>
+            </div>
+
+
+            <div class="input-shell">
+
+              <div class="input-icon" aria-hidden="true">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                >
+                  <rect
+                    x="4"
+                    y="5"
+                    width="16"
+                    height="15"
+                    rx="2"
+                  ></rect>
+
+                  <path d="M8 3v4"></path>
+                  <path d="M16 3v4"></path>
+                  <path d="M4 10h16"></path>
+                </svg>
+
+              </div>
+
+
+              <input
+                id="event"
+                name="event"
+                type="text"
+                placeholder="Ej. Bajo Tierra"
+                required
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- ACCESS TYPE -->
+
+          <div class="field-group">
+
+            <div class="field-header">
+              <label for="type">
+                Tipo de acceso
+              </label>
+
+              <span>03</span>
+            </div>
+
+
+            <div class="input-shell select-shell">
+
+              <div class="input-icon" aria-hidden="true">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                >
+                  <path
+                    d="M5 6h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-4V8a2 2 0 0 1 2-2Z"
+                  ></path>
+
+                  <path d="M9 6v12"></path>
+                </svg>
+
+              </div>
+
+
+              <select
+                id="type"
+                name="type"
+              >
+
+                <option value="General">
+                  Preventa · $150 MXN
+                </option>
+
+                <option value="Cortesía">
+                  Cortesía · $0 MXN
+                </option>
+
+                <option value="VIP">
+                  VIP · $200 MXN
+                </option>
+
+              </select>
+
+
+              <span
+                class="select-chevron"
+                aria-hidden="true"
+              >
+                ↓
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- SECURITY CARD -->
+
+          <div class="security-note">
+
+            <div
+              class="security-note-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+
+                <path
+                  d="M12 3 5 6v5c0 4.7 2.6 8.3 7 10 4.4-1.7 7-5.3 7-10V6l-7-3Z"
+                ></path>
+
+                <path
+                  d="m9 12 2 2 4-5"
+                ></path>
+
+              </svg>
+
+            </div>
+
+
+            <div class="security-note-copy">
+
+              <span>SEGURIDAD ACTIVA</span>
+
+              <strong>
+                Ticket protegido
+              </strong>
+
+              <p>
+                Cada acceso utiliza un identificador único
+                generado mediante Web Crypto.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <!-- GENERATE -->
+
+          <button
+            id="generateBtn"
+            class="button button-primary"
+            type="submit"
+          >
+
+            <div class="button-copy">
+
+              <small>
+                Crear nuevo ticket
+              </small>
+
+              <strong>
+                Generar acceso
+              </strong>
+
+            </div>
+
+
+            <span
+              class="button-arrow"
+              aria-hidden="true"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+
+                <path d="M5 12h14"></path>
+                <path d="m14 7 5 5-5 5"></path>
+
+              </svg>
+
+            </span>
+
+          </button>
+
+        </form>
+
+      </section>
+
+
+
+      <!-- =================================================
+           RIGHT · PREVIEW
+      ================================================== -->
+
+      <section
+        class="preview-panel"
+        aria-labelledby="previewTitle"
+      >
+
+
+        <!-- TOOLBAR -->
+
+        <div class="preview-toolbar">
+
+          <div class="preview-heading">
+
+            <div class="panel-index">
+              <span>02</span>
+            </div>
+
+
+            <div>
+
+              <span class="eyebrow">
+                LIVE PREVIEW
+              </span>
+
+              <h2 id="previewTitle">
+                Acceso digital
+              </h2>
+
+            </div>
+
+          </div>
+
+
+          <span
+            id="previewStatus"
+            class="preview-status"
+          >
+
+            <span class="preview-status-dot"></span>
+
+            Sin generar
+
+          </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PREVIEW STAGE
+        ================================================== -->
+
+        <div class="preview-stage">
+
+
+          <!-- Decorative background -->
+
+          <div
+            class="preview-grid"
+            aria-hidden="true"
+          ></div>
+
+
+          <div
+            class="preview-glow"
+            aria-hidden="true"
+          ></div>
+
+
+          <div
+            class="preview-orbit preview-orbit-one"
+            aria-hidden="true"
+          ></div>
+
+
+          <div
+            class="preview-orbit preview-orbit-two"
+            aria-hidden="true"
+          ></div>
+
+
+
+          <!-- ===============================================
+               EMPTY STATE
+          ================================================ -->
+
+          <div
+            id="emptyState"
+            class="empty-state"
+          >
+
+
+            <div
+              class="empty-visual"
+              aria-hidden="true"
+            >
+
+
+              <div class="ghost-ticket">
+
+
+                <div class="ghost-ticket-header">
+
+                  <div>
+                    <span></span>
+                    <span></span>
+                  </div>
+
+                  <i></i>
+
+                </div>
+
+
+                <div class="ghost-ticket-body">
+
+
+                  <div class="ghost-content">
+
+                    <span></span>
+                    <strong></strong>
+                    <strong></strong>
+
+                    <div>
+                      <i></i>
+                      <i></i>
+                    </div>
+
+                  </div>
+
+
+                  <div class="ghost-qr">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                  </div>
+
+                </div>
+
+
+              </div>
+
+
+              <div class="scan-line"></div>
+
+            </div>
+
+
+            <span class="empty-kicker">
+              WAITING FOR ACCESS DATA
+            </span>
+
+
+            <h3>
+              Tu próximo acceso
+              <span>vive aquí.</span>
+            </h3>
+
+
+            <p>
+              Completa los datos del asistente y genera
+              un ticket listo para compartir.
+            </p>
+
+          </div>
+
+
+
+          <!-- ===============================================
+               TICKET
+          ================================================ -->
+
+          <article
+            id="ticketCard"
+            class="ticket hidden"
+            aria-live="polite"
+          >
+
+
+            <!-- Ticket FX -->
+
+            <div
+              class="ticket-background"
+              aria-hidden="true"
+            ></div>
+
+
+            <div
+              class="ticket-grid"
+              aria-hidden="true"
+            ></div>
+
+
+            <div
+              class="ticket-glow"
+              aria-hidden="true"
+            ></div>
+
+
+
+            <!-- TOP BAR -->
+
+            <div class="ticket-topbar">
+
+
+              <div class="ticket-wordmark">
+
+
+                <div
+                  class="ticket-wordmark-icon"
+                  aria-hidden="true"
+                >
+
+                  <span></span>
+                  <span></span>
+                  <span></span>
+
+                </div>
+
+
+                <div>
+
+                  <strong>
+                    COSMIC PASS
+                  </strong>
+
+                  <small>
+                    DIGITAL ACCESS
+                  </small>
+
+                </div>
+
+              </div>
+
+
+              <div class="ticket-validity">
+
+                <span></span>
+
+                VALID ACCESS
+
+              </div>
+
+            </div>
+
+
+
+            <!-- HERO -->
+
+            <header class="ticket-header">
+
+
+              <div class="ticket-header-copy">
+
+                <span class="ticket-kicker">
+                  ONE-TIME ENTRY
+                </span>
+
+
+                <h2 id="eventName"></h2>
+
+
+                <div class="ticket-event-meta">
+
+                  <span>
+                    Secure Ticket
+                  </span>
+
+                  <i></i>
+
+                  <span>
+                    Cosmic Pass System
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <!-- NO BLACK SQUARE -->
+
+              <div class="ticket-side-brand">
+
+                <span>
+                  COSMIC
+                </span>
+
+                <strong>
+                  PASS
+                </strong>
+
+                <small>
+                  ACCESS
+                </small>
+
+              </div>
+
+            </header>
+
+
+
+            <!-- BODY -->
+
+            <div class="ticket-body">
+
+
+              <!-- LEFT INFO -->
+
+              <div class="ticket-information">
+
+
+                <div
+                  class="ticket-data
+                         ticket-data-wide
+                         ticket-data-main"
+                >
+
+                  <span class="label">
+                    Asistente
+                  </span>
+
+                  <strong
+                    class="value value-main"
+                    id="ticketName"
+                  ></strong>
+
+                </div>
+
+
+
+                <div class="ticket-meta-grid">
+
+
+                  <div class="ticket-data">
+
+                    <span class="label">
+                      Fecha de emisión
+                    </span>
+
+                    <strong
+                      class="value value-small"
+                      id="ticketDate"
+                    ></strong>
+
+                  </div>
+
+
+                  <div class="ticket-data">
+
+                    <span class="label">
+                      Tipo de acceso
+                    </span>
+
+                    <strong
+                      class="value value-small ticket-access-pill"
+                      id="ticketType"
+                    ></strong>
+
+                  </div>
+
+                </div>
+
+
+
+                <div class="ticket-code">
+
+                  <div class="ticket-code-copy">
+
+                    <span class="label">
+                      ID DEL TICKET
+                    </span>
+
+                    <code id="ticketIdText"></code>
+
+                  </div>
+
+
+                  <span class="verified-chip">
+
+                    <span></span>
+
+                    VERIFIED
+
+                  </span>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- PERFORATION -->
+
+              <div
+                class="ticket-perforation"
+                aria-hidden="true"
+              >
+
+                <span></span>
+
+              </div>
+
+
+
+              <!-- QR AREA -->
+
+              <div class="ticket-right">
+
+
+                <div class="qr-heading">
+
+                  <span>
+                    SCAN ACCESS
+                  </span>
+
+                  <small>
+                    Gate validation
+                  </small>
+
+                </div>
+
+
+
+                <div class="qr-frame">
+
+
+                  <span class="qr-corner qr-corner-tl"></span>
+                  <span class="qr-corner qr-corner-tr"></span>
+                  <span class="qr-corner qr-corner-bl"></span>
+                  <span class="qr-corner qr-corner-br"></span>
+
+
+                  <canvas
+                    id="qrCanvas"
+                    aria-label="Código QR del acceso"
+                  ></canvas>
+
+
+                </div>
+
+
+
+                <div class="qr-status">
+
+                  <span></span>
+
+                  ESCANEA PARA VALIDAR
+
+                </div>
+
+
+              </div>
+
+
+            </div>
+
+
+
+            <!-- FOOTER -->
+
+            <footer class="ticket-footer">
+
+
+              <div class="ticket-warning">
+
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  aria-hidden="true"
+                >
+
+                  <path
+                    d="M12 3 5 6v5c0 4.7 2.6 8.3 7 10 4.4-1.7 7-5.3 7-10V6l-7-3Z"
+                  ></path>
+
+                  <path d="M12 8v5"></path>
+                  <path d="M12 16h.01"></path>
+
+                </svg>
+
+
+                <span>
+                  Este QR es único. Evita compartirlo antes del evento.
+                </span>
+
+              </div>
+
+
+              <span class="ticket-footer-brand">
+                COSMIC PASS / ACCESS STUDIO
+              </span>
+
+
+            </footer>
+
+
+          </article>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ACTION BUTTONS
+        ================================================== -->
+
+        <div class="preview-actions">
+
+
+          <button
+            id="downloadQrBtn"
+            class="button button-secondary"
+            type="button"
+            onclick="downloadQR()"
+            disabled
+          >
+
+
+            <span
+              class="action-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+
+                <path d="M12 4v11"></path>
+                <path d="m8 11 4 4 4-4"></path>
+                <path d="M5 20h14"></path>
+
+              </svg>
+
+            </span>
+
+
+            <div>
+
+              <small>
+                PNG
+              </small>
+
+              <strong>
+                Descargar QR
+              </strong>
+
+            </div>
+
+
+          </button>
+
+
+
+          <button
+            id="printBtn"
+            class="button button-dark"
+            type="button"
+            onclick="printTicket()"
+            disabled
+          >
+
+
+            <span
+              class="action-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+
+                <path
+                  d="M7 3h10v5H7z"
+                ></path>
+
+                <path
+                  d="M6 17h12v4H6z"
+                ></path>
+
+                <path
+                  d="M5 8h14a2 2 0 0 1 2 2v7h-3v-3H6v3H3v-7a2 2 0 0 1 2-2Z"
+                ></path>
+
+              </svg>
+
+            </span>
+
+
+            <div>
+
+              <small>
+                DOCUMENTO
+              </small>
+
+              <strong>
+                Descargar PDF
+              </strong>
+
+            </div>
+
+
+            <span
+              class="action-arrow"
+              aria-hidden="true"
+            >
+              ↗
+            </span>
+
+
+          </button>
+
+        </div>
+
+
+      </section>
+
+    </main>
+
+
+
+    <!-- ===================================================
+         FOOTER
+    ==================================================== -->
+
+    <footer class="app-footer">
+
+      <span>
+        COSMIC PASS © 2026
+      </span>
+
+
+      <div>
+
+        <span>
+          Secure QR
+        </span>
+
+        <i></i>
+
+        <span>
+          Unique ID
+        </span>
+
+        <i></i>
+
+        <span>
+          Digital Access
+        </span>
+
+      </div>
+
+    </footer>
+
+
+  </div>
+
+
+  <!-- =====================================================
+       SCRIPTS
+  ====================================================== -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"
+  ></script>
+
+  <script
+    type="module"
+    src="generator.js"
+  ></script>
+
 </body>
 </html>
