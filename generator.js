@@ -88,33 +88,11 @@ async function iniciarGeneradorProtegido() {
       window.location.search
     );
 
-
-  /*
-    Primero buscamos token recibido desde Cosmic Pass.
-  */
-
-  let token =
+  const token =
     params.get("token");
 
 
-  /*
-    Si ya se validó anteriormente en esta pestaña,
-    recuperamos el token temporal.
-  */
-
-  if (!token) {
-
-    token =
-      sessionStorage.getItem(
-        "cosmic_generator_token"
-      );
-
-  }
-
-
-  /* =====================================================
-     NO HAY TOKEN
-  ===================================================== */
+  /* SIN TOKEN = FUERA */
 
   if (!token) {
 
@@ -141,19 +119,11 @@ async function iniciarGeneradorProtegido() {
       await response.json();
 
 
-    /* ===================================================
-       TOKEN INVÁLIDO / EXPIRADO
-    =================================================== */
-
     if (
       !response.ok ||
       !data.success ||
       !data.user
     ) {
-
-      sessionStorage.removeItem(
-        "cosmic_generator_token"
-      );
 
       bloquearGenerador();
 
@@ -162,23 +132,13 @@ async function iniciarGeneradorProtegido() {
     }
 
 
-    /* ===================================================
-       ACCESO AUTORIZADO
-    =================================================== */
-
     cosmicUser =
       data.user;
 
 
-    sessionStorage.setItem(
-      "cosmic_generator_token",
-      token
-    );
-
-
     /*
-      Quitamos ?token=XXXX de la barra.
-      Así no queda visible para copiar accidentalmente.
+      Quitamos el token de la URL
+      después de validarlo.
     */
 
     if (params.has("token")) {
@@ -192,29 +152,9 @@ async function iniciarGeneradorProtegido() {
     }
 
 
-    console.log(
-      "✅ GENERADOR AUTORIZADO",
-      {
-        id: cosmicUser.id,
-        nombre: cosmicUser.nombre,
-        rol: cosmicUser.rol,
-        id_productora:
-          cosmicUser.id_productora
-      }
-    );
-
-
-    /*
-      Mostramos página.
-    */
-
     document.documentElement.style.visibility =
       "visible";
 
-
-    /*
-      Ahora sí arrancamos tu generador actual.
-    */
 
     initializeGenerator();
 
@@ -227,11 +167,8 @@ async function iniciarGeneradorProtegido() {
     );
 
 
-    sessionStorage.removeItem(
-      "cosmic_generator_token"
-    );
-
     bloquearGenerador();
+
   }
 
 }
@@ -241,15 +178,8 @@ async function iniciarGeneradorProtegido() {
 ========================================================= */
 
 function bloquearGenerador() {
-
-  document.documentElement.style.visibility =
-    "hidden";
-
-
-  window.location.replace(
-    "https://www.cosmicpass.space/login.html"
-  );
-
+  document.documentElement.style.visibility = "hidden";
+window.location.replace("https://www.cosmicpass.space/login.html?destino=generador");
 }
 
 function initializeGenerator() {
