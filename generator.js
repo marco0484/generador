@@ -231,13 +231,10 @@ async function iniciarGeneradorProtegido() {
       "cosmic_generator_token"
     );
 
-
     bloquearGenerador();
-
   }
 
 }
-
 
 /* =========================================================
    ACCESO DENEGADO
