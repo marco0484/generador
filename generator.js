@@ -1,5 +1,19 @@
 import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm";
 
+
+/* =========================================================
+   SEGURIDAD COSMIC PASS
+========================================================= */
+
+const COSMIC_API = "https://www.cosmicpass.space";
+let cosmicUser = null;
+
+/*
+  Ocultamos inmediatamente la aplicación.
+  Solo se muestra después de validar el token.
+*/
+document.documentElement.style.visibility = "hidden";
+
 /* =========================================================
    COSMIC PASS · GENERADOR DE ACCESOS
 ========================================================= */
@@ -57,7 +71,189 @@ const elements = {
    INICIALIZACIÓN
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", initializeGenerator);
+document.addEventListener(
+  "DOMContentLoaded",
+  iniciarGeneradorProtegido
+);
+
+
+/* =========================================================
+   VALIDAR ACCESO AL GENERADOR
+========================================================= */
+
+async function iniciarGeneradorProtegido() {
+
+  const params =
+    new URLSearchParams(
+      window.location.search
+    );
+
+
+  /*
+    Primero buscamos token recibido desde Cosmic Pass.
+  */
+
+  let token =
+    params.get("token");
+
+
+  /*
+    Si ya se validó anteriormente en esta pestaña,
+    recuperamos el token temporal.
+  */
+
+  if (!token) {
+
+    token =
+      sessionStorage.getItem(
+        "cosmic_generator_token"
+      );
+
+  }
+
+
+  /* =====================================================
+     NO HAY TOKEN
+  ===================================================== */
+
+  if (!token) {
+
+    bloquearGenerador();
+
+    return;
+
+  }
+
+
+  try {
+
+    const response =
+      await fetch(
+        `${COSMIC_API}/generator/validate?token=${encodeURIComponent(token)}`,
+        {
+          method: "GET",
+          cache: "no-store"
+        }
+      );
+
+
+    const data =
+      await response.json();
+
+
+    /* ===================================================
+       TOKEN INVÁLIDO / EXPIRADO
+    =================================================== */
+
+    if (
+      !response.ok ||
+      !data.success ||
+      !data.user
+    ) {
+
+      sessionStorage.removeItem(
+        "cosmic_generator_token"
+      );
+
+      bloquearGenerador();
+
+      return;
+
+    }
+
+
+    /* ===================================================
+       ACCESO AUTORIZADO
+    =================================================== */
+
+    cosmicUser =
+      data.user;
+
+
+    sessionStorage.setItem(
+      "cosmic_generator_token",
+      token
+    );
+
+
+    /*
+      Quitamos ?token=XXXX de la barra.
+      Así no queda visible para copiar accidentalmente.
+    */
+
+    if (params.has("token")) {
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+
+    }
+
+
+    console.log(
+      "✅ GENERADOR AUTORIZADO",
+      {
+        id: cosmicUser.id,
+        nombre: cosmicUser.nombre,
+        rol: cosmicUser.rol,
+        id_productora:
+          cosmicUser.id_productora
+      }
+    );
+
+
+    /*
+      Mostramos página.
+    */
+
+    document.documentElement.style.visibility =
+      "visible";
+
+
+    /*
+      Ahora sí arrancamos tu generador actual.
+    */
+
+    initializeGenerator();
+
+
+  } catch (error) {
+
+    console.error(
+      "ERROR VALIDANDO GENERADOR:",
+      error
+    );
+
+
+    sessionStorage.removeItem(
+      "cosmic_generator_token"
+    );
+
+
+    bloquearGenerador();
+
+  }
+
+}
+
+
+/* =========================================================
+   ACCESO DENEGADO
+========================================================= */
+
+function bloquearGenerador() {
+
+  document.documentElement.style.visibility =
+    "hidden";
+
+
+  window.location.replace(
+    "https://www.cosmicpass.space/login.html"
+  );
+
+}
 
 function initializeGenerator() {
   if (!elements.form) {
