@@ -333,11 +333,7 @@ async function generateQRCode(ticket) {
 ========================================================= */
 
 function encodeTicketData(ticket) {
-  const ticketJson = JSON.stringify(ticket);
-
-  const encodedTicket = encodeBase64Unicode(ticketJson);
-
-  return `CPASS|${encodedTicket}`;
+  return ticket.id;
 }
 
 function encodeBase64Unicode(value) {
