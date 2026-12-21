@@ -2,65 +2,36 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
+    content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07070b">
-
   <meta
     name="description"
-    content="Cosmic Pass · Generador profesional de accesos digitales."
-  >
-
-  <title>Cosmic Pass | Access Studio</title>
-
-  <!-- Fonts -->
+    content="Cosmic Pass · Generador profesional de accesos digitales.">
+  <title>Generador Accesos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   >
-
   <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-
-  <!-- =====================================================
-       BACKGROUND FX
-  ====================================================== -->
-
+  <!-- BACKGROUND FX  -->
   <div class="app-background" aria-hidden="true">
     <div class="bg-grid"></div>
-
     <div class="bg-glow bg-glow-one"></div>
     <div class="bg-glow bg-glow-two"></div>
-
     <div class="bg-orbit bg-orbit-one"></div>
     <div class="bg-orbit bg-orbit-two"></div>
-
     <div class="bg-noise"></div>
   </div>
 
-
-  <!-- =====================================================
-       APP
-  ====================================================== -->
-
   <div class="app-shell">
-
-
-    <!-- ===================================================
-         TOPBAR
-    ==================================================== -->
-
     <header class="topbar">
-
       <a
         href="#"
         class="brand"
@@ -105,27 +76,12 @@
       </div>
 
     </header>
-
-
-    <!-- ===================================================
-         INTRO
-    ==================================================== -->
-
     <section class="page-intro">
-
       <div class="page-intro-copy">
-
         <span class="section-tag">
           <span></span>
           DIGITAL ACCESS SYSTEM
         </span>
-
-        <h1>
-          Crea accesos que
-          <span class="headline-highlight">
-            formen parte del evento.
-          </span>
-        </h1>
 
         <p>
           Diseña, genera y distribuye tickets digitales con QR único,
@@ -134,47 +90,12 @@
 
       </div>
 
-
-      <div class="intro-stats">
-
-        <div class="intro-stat">
-          <strong>QR</strong>
-          <span>High correction</span>
-        </div>
-
-        <div class="intro-stat">
-          <strong>UNIQUE</strong>
-          <span>Secure ticket ID</span>
-        </div>
-
-        <div class="intro-stat">
-          <strong>PDF</strong>
-          <span>Ready to share</span>
-        </div>
-
-      </div>
-
     </section>
-
-
-    <!-- ===================================================
-         WORKSPACE
-    ==================================================== -->
-
     <main class="workspace">
-
-
-      <!-- =================================================
-           LEFT · GENERATOR
-      ================================================== -->
-
       <section
         class="editor-panel"
         aria-labelledby="generatorTitle"
       >
-
-
-        <!-- Panel heading -->
 
         <div class="panel-topline">
 
@@ -203,7 +124,6 @@
 
         </div>
 
-
         <!-- FORM -->
 
         <form
@@ -211,10 +131,6 @@
           class="ticket-form"
           novalidate
         >
-
-
-          <!-- NAME -->
-
           <div class="field-group">
 
             <div class="field-header">
@@ -225,19 +141,14 @@
               <span>01</span>
             </div>
 
-
             <div class="input-shell">
-
               <div class="input-icon" aria-hidden="true">
-
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
-                >
+                  stroke-width="1.7" >
                   <circle cx="12" cy="8" r="4"></circle>
-
                   <path
                     d="M4.5 20c.8-3.4 3.3-5.3 7.5-5.3s6.7 1.9 7.5 5.3"
                   ></path>
@@ -254,9 +165,7 @@
                 autocomplete="name"
                 required
               >
-
             </div>
-
           </div>
 
 
@@ -371,9 +280,7 @@
               >
                 ↓
               </span>
-
             </div>
-
           </div>
 
 
@@ -470,19 +377,11 @@
 
       </section>
 
-
-
-      <!-- =================================================
-           RIGHT · PREVIEW
-      ================================================== -->
-
       <section
         class="preview-panel"
         aria-labelledby="previewTitle"
       >
 
-
-        <!-- TOOLBAR -->
 
         <div class="preview-toolbar">
 
@@ -555,12 +454,6 @@
             aria-hidden="true"
           ></div>
 
-
-
-          <!-- ===============================================
-               EMPTY STATE
-          ================================================ -->
-
           <div
             id="emptyState"
             class="empty-state"
@@ -628,31 +521,8 @@
               <div class="scan-line"></div>
 
             </div>
-
-
-            <span class="empty-kicker">
-              WAITING FOR ACCESS DATA
-            </span>
-
-
-            <h3>
-              Tu próximo acceso
-              <span>vive aquí.</span>
-            </h3>
-
-
-            <p>
-              Completa los datos del asistente y genera
-              un ticket listo para compartir.
-            </p>
-
           </div>
 
-
-
-          <!-- ===============================================
-               TICKET
-          ================================================ -->
 
           <article
             id="ticketCard"
@@ -724,12 +594,7 @@
                 VALID ACCESS
 
               </div>
-
             </div>
-
-
-
-            <!-- HERO -->
 
             <header class="ticket-header">
 
@@ -907,7 +772,6 @@
 
                 <div class="qr-frame">
 
-
                   <span class="qr-corner qr-corner-tl"></span>
                   <span class="qr-corner qr-corner-tr"></span>
                   <span class="qr-corner qr-corner-bl"></span>
@@ -918,30 +782,18 @@
                     id="qrCanvas"
                     aria-label="Código QR del acceso"
                   ></canvas>
-
-
                 </div>
-
-
-
+                
                 <div class="qr-status">
-
                   <span></span>
 
                   ESCANEA PARA VALIDAR
 
                 </div>
-
-
               </div>
-
-
             </div>
 
-
-
             <!-- FOOTER -->
-
             <footer class="ticket-footer">
 
 
@@ -964,32 +816,12 @@
                   <path d="M12 16h.01"></path>
 
                 </svg>
-
-
-                <span>
-                  Este QR es único. Evita compartirlo antes del evento.
-                </span>
-
+                <span> Este QR es único. Evita compartirlo antes del evento. </span>
               </div>
-
-
-              <span class="ticket-footer-brand">
-                COSMIC PASS / ACCESS STUDIO
-              </span>
-
-
+              <span class="ticket-footer-brand"> COSMIC PASS / ACCESS STUDIO</span>
             </footer>
-
-
           </article>
-
         </div>
-
-
-
-        <!-- =================================================
-             ACTION BUTTONS
-        ================================================== -->
 
         <div class="preview-actions">
 
@@ -1033,13 +865,8 @@
               <strong>
                 Descargar QR
               </strong>
-
             </div>
-
-
           </button>
-
-
 
           <button
             id="printBtn"
@@ -1099,63 +926,20 @@
               ↗
             </span>
 
-
           </button>
-
         </div>
-
-
       </section>
-
     </main>
 
 
-
-    <!-- ===================================================
-         FOOTER
-    ==================================================== -->
-
     <footer class="app-footer">
-
-      <span>
-        COSMIC PASS © 2026
-      </span>
-
-
-      <div>
-
-        <span>
-          Secure QR
-        </span>
-
-        <i></i>
-
-        <span>
-          Unique ID
-        </span>
-
-        <i></i>
-
-        <span>
-          Digital Access
-        </span>
-
-      </div>
-
+    <p> Desarrollado por
+  <button class="developer-link" id="openDeveloper"> Matehuala Digital Engineering </button>
+  </p>
     </footer>
-
-
   </div>
 
-
-  <!-- =====================================================
-       SCRIPTS
-  ====================================================== -->
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"
-  ></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script
     type="module"
     src="generator.js"
