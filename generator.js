@@ -1,22 +1,11 @@
 import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm";
 
-
-/* =========================================================
-   SEGURIDAD COSMIC PASS
-========================================================= */
-
 const COSMIC_API = "https://www.cosmicpass.space";
 let cosmicUser = null;
 
-/*
-  Ocultamos inmediatamente la aplicación.
-  Solo se muestra después de validar el token.
-*/
 document.documentElement.style.visibility = "hidden";
 
-/* =========================================================
-   COSMIC PASS · GENERADOR DE ACCESOS
-========================================================= */
+/*  GENERADOR DE ACCESOS  */
 
 const CONFIG = {
   qrSize: 500,
@@ -26,7 +15,8 @@ const CONFIG = {
   prices: {
     General: "$150 MXN",
     Cortesía: "$0 MXN",
-    VIP: "$200 MXN"
+    VIP: "$200 MXN",
+    EarlyBird: "500 MXN"
   },
 
   accessLabels: {
@@ -49,6 +39,7 @@ const elements = {
   nameInput: document.getElementById("name"),
   eventInput: document.getElementById("event"),
   typeSelect: document.getElementById("type"),
+  producerInput: document.getElementById("producer"),
 
   generateButton: document.getElementById("generateBtn"),
   downloadButton: document.getElementById("downloadQrBtn"),
@@ -71,15 +62,10 @@ const elements = {
    INICIALIZACIÓN
 ========================================================= */
 
-document.addEventListener(
-  "DOMContentLoaded",
-  iniciarGeneradorProtegido
-);
+document.addEventListener("DOMContentLoaded",iniciarGeneradorProtegido);
 
 
-/* =========================================================
-   VALIDAR ACCESO AL GENERADOR
-========================================================= */
+/* VALIDAR ACCESO AL GENERADOR  */
 
 async function iniciarGeneradorProtegido() {
 
@@ -130,16 +116,14 @@ async function iniciarGeneradorProtegido() {
       return;
 
     }
+    cosmicUser = data.user;
 
+    const producerName = document.getElementById("producerName");
 
-    cosmicUser =
-      data.user;
-
-
-    /*
-      Quitamos el token de la URL
-      después de validarlo.
-    */
+if (producerName) {
+  producerName.textContent =
+    cosmicUser.productora_nombre || "COSMIC PASS";
+}
 
     if (params.has("token")) {
 
@@ -173,9 +157,7 @@ async function iniciarGeneradorProtegido() {
 
 }
 
-/* =========================================================
-   ACCESO DENEGADO
-========================================================= */
+/*  ACCESO DENEGADO */
 
 function bloquearGenerador() {
   document.documentElement.style.visibility = "hidden";
@@ -233,15 +215,14 @@ async function handleFormSubmit(event) {
   }
 }
 
-/* =========================================================
-   DATOS DEL FORMULARIO
-========================================================= */
+/* DATOS DEL FORMULARIO */
 
 function getFormData() {
   return {
     name: elements.nameInput.value.trim(),
     event: elements.eventInput.value.trim(),
-    type: elements.typeSelect.value
+    type: elements.typeSelect.value,
+    producer: elements.producerInput.value.trim()
   };
 }
 
@@ -292,7 +273,8 @@ function createTicket(formData) {
       CONFIG.accessLabels[formData.type] || formData.type,
     price:
       CONFIG.prices[formData.type] || "$0 MXN",
-    issuedAt: new Date().toISOString()
+    issuedAt: new Date().toISOString(),
+    producerName: formData.producer,
   };
 }
 
@@ -433,9 +415,7 @@ function drawLogoOnQR(canvas) {
   });
 }
 
-/* =========================================================
-   ACTUALIZACIÓN DE LA VISTA PREVIA
-========================================================= */
+/* ACTUALIZACIÓN DE LA VISTA PREVIA */
 
 function updateTicketPreview(ticket) {
   elements.eventName.textContent = ticket.event;
@@ -444,6 +424,8 @@ function updateTicketPreview(ticket) {
   elements.ticketType.textContent =
     `${ticket.accessLabel} · ${ticket.price}`;
   elements.ticketIdText.textContent = ticket.id;
+    document.getElementById("producerName").textContent =
+    ticket.producerName || "COSMIC PASS";
 }
 
 function formatDate(dateValue) {
@@ -772,11 +754,32 @@ function printTicket() {
     pdf.setTextColor(...COLORS.ink);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
-    pdf.text("COSMIC", x + width - 14, y + 19.5, { align: "right" });
 
-    pdf.setTextColor(...COLORS.accent);
-    pdf.setFontSize(11);
-    pdf.text("PASS", x + width - 14, y + 25.5, { align: "right" });
+const producerName = currentTicket.producerName || "COSMIC PASS";
+
+pdf.setTextColor(...COLORS.ink);
+pdf.setFont("helvetica", "bold");
+
+let producerFontSize = 11;
+pdf.setFontSize(producerFontSize);
+
+while (
+  pdf.getTextWidth(producerName) > 90 &&
+  producerFontSize > 6
+) {
+  producerFontSize--;
+  pdf.setFontSize(producerFontSize);
+}
+
+pdf.text(producerName, x + width - 14, y + 19.5, {
+  align: "right"
+});
+
+pdf.setTextColor(...COLORS.accent);
+pdf.setFontSize(7);
+pdf.text("DIGITAL ACCESS", x + width - 14, y + 25.5, {
+  align: "right"
+});
 
     const eventMaxWidth = 158;
     let eventFontSize = 26;
