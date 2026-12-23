@@ -220,6 +220,25 @@
           </div>
 
 
+          <!-- EVENT IMAGE URL -->
+          <div class="field-group">
+            <div class="field-header">
+              <label for="eventImage">URL de imagen del evento (opcional)</label>
+              <span>03</span>
+            </div>
+            <div class="input-shell">
+              <div class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.5"></circle>
+                  <path d="m21 15-5-5L5 20"></path>
+                </svg>
+              </div>
+              <input id="eventImage" name="eventImage" type="url" placeholder="https://tu-dominio.com/imagen-evento.jpg" autocomplete="url">
+            </div>
+            <small class="field-hint">Pega una URL pública. Se utilizará en la plantilla PDF alternativa.</small>
+          </div>
+
           <!-- ACCESS TYPE -->
 
           <div class="field-group">
@@ -229,7 +248,7 @@
                 Tipo de acceso
               </label>
 
-              <span>03</span>
+              <span>04</span>
             </div>
 
 
@@ -270,10 +289,6 @@
                   VIP · $200 MXN
                 </option>
 
-                <option value="EarlyBird">
-                  Early Bird · $500 MXN
-                </option>
-
               </select>
 
 
@@ -286,28 +301,6 @@
             </div>
           </div>
 
-                            </span>
-            </div>
-          </div>
-
-          <!-- PRODUCTORA -->
-          <div class="field-group">
-            <div class="field-header">
-              <label for="producer">Nombre de la productora</label>
-              <span>04</span>
-            </div>
-
-            <div class="input-shell">
-              <input
-                id="producer"
-                name="producer"
-                type="text"
-                placeholder="Ej. RAVELIFE"
-                maxlength="60"
-                required
-              >
-            </div>
-          </div>
 
           <!-- SECURITY CARD -->
 
@@ -596,12 +589,27 @@
 
                 </div>
 
+
                 <div>
-            <strong id="producerName">
-              COSMIC PASS
-            </strong>
-                  <small> Digital Access </small>
+
+                  <strong>
+                    COSMIC PASS
+                  </strong>
+
+                  <small>
+                    DIGITAL ACCESS
+                  </small>
+
                 </div>
+
+              </div>
+
+
+              <div class="ticket-validity">
+
+                <span></span>
+
+                VALID ACCESS
 
               </div>
             </div>
@@ -888,6 +896,26 @@
               ↗
             </span>
 
+          </button>
+
+          <button
+            id="printImageBtn"
+            class="button button-secondary"
+            type="button"
+            onclick="printTicketWithImage()"
+            disabled
+          >
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <circle cx="8.5" cy="9" r="1.5"></circle>
+                <path d="m21 15-5-5L5 20"></path>
+              </svg>
+            </span>
+            <div>
+              <small>PDF · IMAGEN</small>
+              <strong>Descargar con imagen</strong>
+            </div>
           </button>
         </div>
       </section>

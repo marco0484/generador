@@ -38,12 +38,13 @@ const elements = {
 
   nameInput: document.getElementById("name"),
   eventInput: document.getElementById("event"),
+  eventImageInput: document.getElementById("eventImage"),
   typeSelect: document.getElementById("type"),
-  producerInput: document.getElementById("producer"),
 
   generateButton: document.getElementById("generateBtn"),
   downloadButton: document.getElementById("downloadQrBtn"),
   printButton: document.getElementById("printBtn"),
+  printImageButton: document.getElementById("printImageBtn"),
 
   previewStatus: document.getElementById("previewStatus"),
   emptyState: document.getElementById("emptyState"),
@@ -215,14 +216,16 @@ async function handleFormSubmit(event) {
   }
 }
 
-/* DATOS DEL FORMULARIO */
+/* =========================================================
+   DATOS DEL FORMULARIO
+========================================================= */
 
 function getFormData() {
   return {
     name: elements.nameInput.value.trim(),
     event: elements.eventInput.value.trim(),
-    type: elements.typeSelect.value,
-    producer: elements.producerInput.value.trim()
+    eventImage: elements.eventImageInput?.value.trim() || "",
+    type: elements.typeSelect.value
   };
 }
 
@@ -249,6 +252,11 @@ function validateForm(formData) {
     isValid = false;
   }
 
+  if (formData.eventImage && !/^https?:\/\//i.test(formData.eventImage)) {
+    showFieldError(elements.eventImageInput, "La imagen debe usar una URL pública http o https.");
+    isValid = false;
+  }
+
   if (!CONFIG.prices[formData.type]) {
     alert("Selecciona un tipo de acceso válido.");
     isValid = false;
@@ -268,13 +276,15 @@ function createTicket(formData) {
     id: ticketId,
     name: formData.name,
     event: formData.event,
+    eventImage: formData.eventImage,
     type: formData.type,
     accessLabel:
       CONFIG.accessLabels[formData.type] || formData.type,
     price:
       CONFIG.prices[formData.type] || "$0 MXN",
     issuedAt: new Date().toISOString(),
-    producerName: formData.producer,
+    producerName:
+  cosmicUser?.productora_nombre || "COSMIC PASS",
   };
 }
 
@@ -415,7 +425,9 @@ function drawLogoOnQR(canvas) {
   });
 }
 
-/* ACTUALIZACIÓN DE LA VISTA PREVIA */
+/* =========================================================
+   ACTUALIZACIÓN DE LA VISTA PREVIA
+========================================================= */
 
 function updateTicketPreview(ticket) {
   elements.eventName.textContent = ticket.event;
@@ -424,8 +436,6 @@ function updateTicketPreview(ticket) {
   elements.ticketType.textContent =
     `${ticket.accessLabel} · ${ticket.price}`;
   elements.ticketIdText.textContent = ticket.id;
-    document.getElementById("producerName").textContent =
-    ticket.producerName || "COSMIC PASS";
 }
 
 function formatDate(dateValue) {
@@ -454,6 +464,7 @@ function setPreviewState(state) {
 
       elements.downloadButton.disabled = true;
       elements.printButton.disabled = true;
+      if (elements.printImageButton) elements.printImageButton.disabled = true;
 
       break;
 
@@ -462,6 +473,7 @@ function setPreviewState(state) {
 
       elements.downloadButton.disabled = true;
       elements.printButton.disabled = true;
+      if (elements.printImageButton) elements.printImageButton.disabled = true;
 
       break;
 
@@ -473,6 +485,7 @@ function setPreviewState(state) {
 
       elements.downloadButton.disabled = false;
       elements.printButton.disabled = false;
+      if (elements.printImageButton) elements.printImageButton.disabled = false;
 
       break;
 
@@ -481,6 +494,7 @@ function setPreviewState(state) {
 
       elements.downloadButton.disabled = true;
       elements.printButton.disabled = true;
+      if (elements.printImageButton) elements.printImageButton.disabled = true;
 
       break;
   }
@@ -754,7 +768,7 @@ function printTicket() {
     pdf.setTextColor(...COLORS.ink);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
-
+    
 const producerName = currentTicket.producerName || "COSMIC PASS";
 
 pdf.setTextColor(...COLORS.ink);
@@ -987,6 +1001,181 @@ pdf.text("DIGITAL ACCESS", x + width - 14, y + 25.5, {
 }
 
 /* =========================================================
+   PDF ALTERNATIVO · CON IMAGEN DEL EVENTO
+========================================================= */
+
+async function loadEventImage(url) {
+  if (!url) return null;
+
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        resolve(canvas.toDataURL("image/jpeg", 0.92));
+      } catch (error) {
+        reject(new Error("El servidor de la imagen no permite utilizarla en el PDF (CORS)."));
+      }
+    };
+    image.onerror = () => reject(new Error("No se pudo cargar la imagen. Verifica que la URL sea pública y correcta."));
+    image.src = url;
+  });
+}
+
+async function printTicketWithImage() {
+  if (!qrReady || !currentTicket) {
+    alert("Primero genera un acceso.");
+    return;
+  }
+  if (!window.jspdf) {
+    alert("No se pudo cargar el generador PDF.");
+    return;
+  }
+  if (!currentTicket.eventImage) {
+    alert("Agrega la URL de la imagen del evento antes de generar el acceso.");
+    elements.eventImageInput?.focus();
+    return;
+  }
+
+  const button = elements.printImageButton;
+  if (button) button.disabled = true;
+
+  try {
+    const eventImage = await loadEventImage(currentTicket.eventImage);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const qrImage = elements.qrCanvas.toDataURL("image/png", 1);
+    const C = {
+      page: [244, 243, 248], white: [255, 255, 255], ink: [18, 18, 24],
+      muted: [105, 108, 121], line: [226, 225, 233], soft: [248, 247, 251],
+      accent: [120, 87, 255], accentSoft: [239, 235, 255], accentInk: [84, 57, 198],
+      successSoft: [239, 252, 244], successInk: [21, 128, 61]
+    };
+    const x = 16, y = 20, width = 265, height = 170;
+    const producerName = currentTicket.producerName || "COSMIC PASS";
+    const issued = new Intl.DateTimeFormat("es-MX", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+    }).format(new Date(currentTicket.issuedAt));
+
+    const label = (value, px, py) => {
+      pdf.setTextColor(...C.muted); pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7.2); pdf.text(value.toUpperCase(), px, py);
+    };
+    const infoCard = (px, py, w, title, value, accent = false) => {
+      pdf.setFillColor(...(accent ? C.accentSoft : C.soft));
+      pdf.setDrawColor(...(accent ? [220, 212, 255] : C.line));
+      pdf.roundedRect(px, py, w, 24, 4, 4, "FD");
+      pdf.setTextColor(...(accent ? C.accentInk : C.muted));
+      pdf.setFont("helvetica", "bold"); pdf.setFontSize(6.8);
+      pdf.text(title.toUpperCase(), px + 5, py + 7.5);
+      pdf.setTextColor(...C.ink); pdf.setFontSize(10.2);
+      pdf.text(pdf.splitTextToSize(String(value), w - 10).slice(0, 2), px + 5, py + 16);
+    };
+
+    pdf.setFillColor(...C.page); pdf.rect(0, 0, 297, 210, "F");
+    pdf.setFillColor(...C.accentSoft); pdf.circle(286, 16, 28, "F");
+    pdf.setFillColor(235, 232, 246); pdf.circle(10, 202, 34, "F");
+    pdf.setFillColor(...C.white); pdf.setDrawColor(...C.line);
+    pdf.roundedRect(x, y, width, height, 7, 7, "FD");
+    pdf.setFillColor(...C.accent); pdf.roundedRect(x, y, width, 6, 7, 7, "F");
+    pdf.rect(x, y + 3, width, 3, "F");
+
+    pdf.setFillColor(...C.accentSoft); pdf.roundedRect(x + 14, y + 17, 36, 9, 4.5, 4.5, "F");
+    pdf.setTextColor(...C.accentInk); pdf.setFont("helvetica", "bold"); pdf.setFontSize(7.2);
+    pdf.text("ACCESO DIGITAL", x + 32, y + 22.8, { align: "center" });
+    pdf.setTextColor(...C.ink); pdf.setFont("helvetica", "bold");
+    let producerSize = 11;
+    while (pdf.getTextWidth(producerName) > 90 && producerSize > 6) {
+      producerSize--; pdf.setFontSize(producerSize);
+    }
+    pdf.text(producerName, x + width - 14, y + 19.5, { align: "right" });
+    pdf.setTextColor(...C.accent); pdf.setFontSize(7);
+    pdf.text("DIGITAL ACCESS", x + width - 14, y + 25.5, { align: "right" });
+
+    // Imagen del evento: marco fijo con recorte proporcional.
+    const imageX = x + 14, imageY = y + 32, imageW = 43, imageH = 31;
+    pdf.setFillColor(...C.soft); pdf.setDrawColor(...C.line);
+    pdf.roundedRect(imageX, imageY, imageW, imageH, 3, 3, "FD");
+    pdf.addImage(eventImage, "JPEG", imageX + 0.7, imageY + 0.7, imageW - 1.4, imageH - 1.4, undefined, "FAST");
+
+    const titleX = x + 65;
+    pdf.setTextColor(...C.ink); pdf.setFont("helvetica", "bold");
+    let eventSize = 22;
+    let eventLines;
+    do {
+      pdf.setFontSize(eventSize);
+      eventLines = pdf.splitTextToSize(currentTicket.event, 115);
+      eventSize--;
+    } while (eventLines.length > 2 && eventSize > 15);
+    pdf.setFontSize(eventSize + 1);
+    pdf.text(eventLines.slice(0, 2), titleX, y + 43);
+    pdf.setTextColor(...C.muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8.3);
+    pdf.text("Presenta este acceso en la entrada. El código QR es individual y de un solo uso.", titleX, y + 58);
+    pdf.setDrawColor(...C.line); pdf.line(x + 14, y + 66, x + width - 14, y + 66);
+
+    const leftX = x + 14, leftWidth = 158, contentY = y + 80;
+    label("Asistente", leftX, contentY);
+    pdf.setTextColor(...C.ink); pdf.setFont("helvetica", "bold");
+    let nameSize = 18, nameLines;
+    do {
+      pdf.setFontSize(nameSize);
+      nameLines = pdf.splitTextToSize(currentTicket.name, leftWidth - 4);
+      nameSize--;
+    } while (nameLines.length > 2 && nameSize > 13);
+    pdf.setFontSize(nameSize + 1); pdf.text(nameLines.slice(0, 2), leftX, contentY + 11);
+
+    const cardsY = y + 111, gap = 5, cardWidth = (leftWidth - gap * 2) / 3;
+    infoCard(leftX, cardsY, cardWidth, "Emisión", issued);
+    infoCard(leftX + cardWidth + gap, cardsY, cardWidth, "Acceso", currentTicket.accessLabel, true);
+    infoCard(leftX + (cardWidth + gap) * 2, cardsY, cardWidth, "Precio", currentTicket.price);
+
+    pdf.setFillColor(...C.soft); pdf.setDrawColor(...C.line);
+    pdf.roundedRect(leftX, y + 142, leftWidth, 17, 4, 4, "FD");
+    label("ID del ticket", leftX + 5, y + 148.5);
+    pdf.setTextColor(73, 76, 87); pdf.setFont("courier", "normal"); pdf.setFontSize(7.6);
+    pdf.text(currentTicket.id, leftX + 5, y + 155.2);
+
+    const separatorX = x + 181;
+    pdf.setDrawColor(214, 212, 223); pdf.setLineDashPattern([1.5, 1.5], 0);
+    pdf.line(separatorX, y + 76, separatorX, y + 159); pdf.setLineDashPattern([], 0);
+    pdf.setFillColor(...C.page); pdf.circle(separatorX, y + 73, 4.2, "F"); pdf.circle(separatorX, y + 163, 4.2, "F");
+    const qx = x + 193, qy = y + 76, qw = 58, qh = 83;
+    pdf.setFillColor(...C.soft); pdf.setDrawColor(...C.line); pdf.roundedRect(qx, qy, qw, qh, 6, 6, "FD");
+    pdf.setTextColor(...C.ink); pdf.setFont("helvetica", "bold"); pdf.setFontSize(8.5);
+    pdf.text("VALIDA TU ACCESO", qx + qw / 2, qy + 10, { align: "center" });
+    pdf.setFillColor(...C.white); pdf.setDrawColor(232, 230, 238); pdf.roundedRect(qx + 7, qy + 15, 44, 44, 4, 4, "FD");
+    pdf.addImage(qrImage, "PNG", qx + 9, qy + 17, 40, 40);
+    pdf.setFillColor(...C.successSoft); pdf.roundedRect(qx + 10, qy + 64, 38, 8, 4, 4, "F");
+    pdf.setTextColor(...C.successInk); pdf.setFont("helvetica", "bold"); pdf.setFontSize(6.8);
+    pdf.text("LISTO PARA ESCANEAR", qx + qw / 2, qy + 69.2, { align: "center" });
+    pdf.setTextColor(...C.muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(6.6);
+    pdf.text("Brillo alto · QR completo", qx + qw / 2, qy + 78, { align: "center" });
+
+    pdf.setFillColor(...C.accent); pdf.circle(x + 15.8, y + 166.2, 1.25, "F");
+    pdf.setTextColor(...C.muted); pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.2);
+    pdf.text("Protege tu acceso: no compartas capturas del QR antes del evento.", x + 20, y + 168.5);
+    pdf.setFont("helvetica", "bold"); pdf.text("COSMIC PASS", x + width - 14, y + 168.5, { align: "right" });
+
+    const fileName = createSafeFileName(`Acceso-${currentTicket.event}-${currentTicket.name}-con-imagen`);
+    const blobUrl = URL.createObjectURL(pdf.output("blob"));
+    const link = document.createElement("a");
+    link.href = blobUrl; link.download = `${fileName}.pdf`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+  } catch (error) {
+    console.error("Error generando PDF con imagen:", error);
+    alert(error.message || "No se pudo generar el PDF con imagen.");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+/* =========================================================
    UTILIDADES
 ========================================================= */
 
@@ -1016,3 +1205,4 @@ function escapeHTML(value) {
 
 window.downloadQR = downloadQR;
 window.printTicket = printTicket;
+window.printTicketWithImage = printTicketWithImage;
